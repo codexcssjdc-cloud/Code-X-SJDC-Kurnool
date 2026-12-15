@@ -8,7 +8,6 @@
   <link rel="icon" type="image/webp" href="./Codex Logo.png">
   <link rel="stylesheet" href="styles.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script src="config.js"></script>
   <script defer src="app.js"></script>
 </head>
@@ -20,7 +19,7 @@
         <img src="./Codex Logo.png" alt="CODE-X Logo">
       </div>
       <p class="eyebrow">CODE-X • STUDENT & ADMIN PLATFORM</p>
-      <h1>Code-X Batch Data  <span> & </span> <br>Test Center</h1>
+      <h1>Code-X Batch Data <span> & </span> <br>Test Center</h1>
       <div class="tabs"><button class="tab active" data-auth="login">Sign in</button><button class="tab"
           data-auth="signup">Create account</button></div>
       <form id="authForm">
@@ -32,7 +31,7 @@
         <button class="primary full" id="authSubmit">Sign in</button>
       </form>
       <p id="authMessage" class="message"></p>
-    
+
     </section>
   </div>
 
@@ -49,7 +48,6 @@
         <button class="nav-item" data-page="attendance">✓ <span>Attendance</span></button>
         <button class="nav-item" data-page="marks">▤ <span>Marks & Results</span></button>
         <button class="nav-item" data-page="exams">⌘ <span>Online Tests</span></button>
-        <button class="nav-item" data-page="certificates">✧ <span>Certificates</span></button>
       </nav>
       <div class="side-bottom">
         <div class="user-chip">
@@ -98,23 +96,31 @@
           <div class="quick-grid">
             <button class="quick admin-only" data-goto="students"><b>＋</b><span>Add student</span></button><button
               class="quick admin-only" data-goto="attendance"><b>✓</b><span>Mark attendance</span></button><button
-              class="quick" data-goto="exams"><b>⌘</b><span>Open tests</span></button><button class="quick"
-              data-goto="certificates"><b>✧</b><span>Certificates</span></button>
+              class="quick" data-goto="exams"><b>⌘</b><span>Open tests</span></button>
           </div>
         </div>
         <div class="panel student-only" id="studentOverviewPanel">
-          <div class="panel-head"><div><h3>My Academic Summary</h3><p class="muted">Only your personal attendance and test performance.</p></div></div>
+          <div class="panel-head">
+            <div>
+              <h3>My Academic Summary</h3>
+              <p class="muted">Only your personal attendance and test performance.</p>
+            </div>
+          </div>
           <div class="stats student-summary-stats">
-            <article class="stat"><span>My attendance</span><strong id="myAttendancePercent">—%</strong><small>Based on marked classes</small></article>
-            <article class="stat"><span>Classes attended</span><strong id="myPresentCount">—</strong><small>Present records</small></article>
-            <article class="stat"><span>Attendance records</span><strong id="myAttendanceCount">—</strong><small>Your records only</small></article>
-            <article class="stat"><span>My test results</span><strong id="myResultCount">—</strong><small>Published submissions</small></article>
+            <article class="stat"><span>My attendance</span><strong id="myAttendancePercent">—%</strong><small>Based on
+                marked classes</small></article>
+            <article class="stat"><span>Classes attended</span><strong id="myPresentCount">—</strong><small>Present
+                records</small></article>
+            <article class="stat"><span>Attendance records</span><strong id="myAttendanceCount">—</strong><small>Your
+                records only</small></article>
+            <article class="stat"><span>My test results</span><strong id="myResultCount">—</strong><small>Published
+                submissions</small></article>
           </div>
           <div class="quick-grid student-quick-grid">
             <button class="quick" data-goto="attendance"><b>✓</b><span>My attendance</span></button>
             <button class="quick" data-goto="marks"><b>▤</b><span>My marks</span></button>
             <button class="quick" data-goto="exams"><b>⌘</b><span>Available tests</span></button>
-            <button class="quick" data-goto="certificates"><b>✧</b><span>My certificates</span></button>
+            <!--  -->
           </div>
         </div>
         <div class="panel">
@@ -139,6 +145,11 @@
           <form id="batchForm" class="inline-form"><label>Batch name<input id="batchName" required
                 placeholder="Batch 2 (2026–2027)"></label><label>Academic year<input id="batchYear"
                 placeholder="2026–2027"></label><button class="primary">Create batch</button></form>
+          <div class="csv-import">
+            <label>Import batch details from CSV<input id="batchCsvFile" type="file" accept=".csv,text/csv"></label>
+            <button id="importBatchesBtn" type="button" class="secondary">Import CSV</button>
+            <small>CSV columns: <b>name</b> (or batch_name) and <b>academic_year</b> (or year).</small>
+          </div>
         </div>
         <div class="panel">
           <div class="panel-head">
@@ -185,7 +196,12 @@
             attendance</button>
         </div>
         <div class="panel student-only" id="studentAttendancePanel">
-          <div class="panel-head"><div><h3>My attendance</h3><p class="muted">Your personal date-wise attendance history.</p></div></div>
+          <div class="panel-head">
+            <div>
+              <h3>My attendance</h3>
+              <p class="muted">Your personal date-wise attendance history.</p>
+            </div>
+          </div>
           <div id="myAttendance" class="table-wrap"></div>
         </div>
       </section>
@@ -258,29 +274,6 @@
         </div>
       </section>
 
-      <section class="page hidden" id="page-certificates">
-        <div class="panel admin-only">
-          <div class="panel-head">
-            <div>
-              <h3>Generate certificate</h3>
-              <p class="muted">Create an individual PDF and optionally email it to the student.</p>
-            </div>
-          </div>
-          <form id="certificateForm" class="form-grid"><label>Student<select id="certificateStudent"
-                required></select></label><label>Certificate title<input id="certificateTitle"
-                value="Certificate of Appreciation"></label><label class="wide">Achievement / description<input
-                id="certificateDescription" value="For active participation and contribution to CODE-X."></label><label
-              class="wide">Signatory<input id="certificateSignatory" value="CODE-X Chair Person"></label><button
-              class="primary">Generate PDF</button><button type="button" id="generateEmail" class="secondary">Generate &
-              email PDF</button></form>
-        </div>
-        <div class="panel">
-          <div class="panel-head">
-            <h3 id="certificateHeading">My certificates</h3>
-          </div>
-          <div id="certificateList" class="table-wrap"></div>
-        </div>
-      </section>
       <footer>© CODE-X • Student Development & Learning Community</footer>
     </main>
   </div>
