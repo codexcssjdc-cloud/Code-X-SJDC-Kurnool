@@ -708,6 +708,7 @@ footer {
         padding: 25px
     }
 }
+
 .brand-mark {
     width: 65px;
     height: 65px;
@@ -728,12 +729,109 @@ footer {
 }
 
 /* CODE-X branding and role-specific portal views */
-.brand-mark { border-radius: 50%; overflow: hidden; }
-.brand-mark img { width: 100%; height: 100%; object-fit: contain; display: block; border-radius: 50%; }
-.brand-mark.small { width: 44px; height: 44px; padding: 0; background: #0f172a; border: 1px solid #38bdf8; }
-.brand-mark.small img { width: 100%; height: 100%; }
-.student-summary-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 0 16px; }
-.student-quick-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.student-only { display: block; }
-@media(max-width:950px) { .student-summary-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media(max-width:620px) { .student-quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.brand-mark {
+    border-radius: 50%;
+    overflow: hidden;
+}
+
+.brand-mark img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    border-radius: 50%;
+}
+
+.brand-mark.small {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    background: #0f172a;
+    border: 1px solid #38bdf8;
+}
+
+.brand-mark.small img {
+    width: 100%;
+    height: 100%;
+}
+
+.student-summary-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 0 0 16px;
+}
+
+.student-quick-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.student-only {
+    display: block;
+}
+
+@media(max-width:950px) {
+    .student-summary-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media(max-width:620px) {
+    .student-quick-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Test management and CSV batch import */
+.exam-status {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 5px 8px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700
+}
+
+.exam-status.active {
+    background: #123a36;
+    color: #42d69b
+}
+
+.exam-status.stopped {
+    background: #482737;
+    color: #ff9cab
+}
+
+.exam-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap
+}
+
+.danger {
+    border: 1px solid #8d3d50;
+    border-radius: 10px;
+    padding: 12px 17px;
+    font-weight: 700;
+    background: #482737;
+    color: #ffdce2
+}
+
+.csv-import {
+    display: flex;
+    align-items: end;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line)
+}
+
+.csv-import label {
+    min-width: 240px;
+    flex: 1;
+    margin: 0
+}
+
+.csv-import small {
+    flex-basis: 100%;
+    font-size: 11px
+}
