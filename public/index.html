@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Code-X SJDC Kurnool</title>
+  <link rel="icon" type="image/webp" href="./Codex Logo.png">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="config.js"></script>
+  <script defer src="app.js"></script>
+</head>
+
+<body>
+  <div id="authView" class="auth-wrap">
+    <section class="auth-card">
+      <div class="brand-mark">
+        <img src="./Codex Logo.png" alt="CODE-X Logo">
+      </div>
+      <p class="eyebrow">CODE-X • STUDENT & ADMIN PLATFORM</p>
+      <h1>Code-X Batch Data  <span> & </span> <br>Test Center</h1>
+      <div class="tabs"><button class="tab active" data-auth="login">Sign in</button><button class="tab"
+          data-auth="signup">Create account</button></div>
+      <form id="authForm">
+        <label>Full name <input id="authName" autocomplete="name" placeholder="Your full name" /></label>
+        <label>Email address <input id="authEmail" type="email" required autocomplete="email"
+            placeholder="name@example.com"></label>
+        <label>Password <input id="authPassword" type="password" required minlength="6" autocomplete="current-password"
+            placeholder="At least 6 characters"></label>
+        <button class="primary full" id="authSubmit">Sign in</button>
+      </form>
+      <p id="authMessage" class="message"></p>
+    
+    </section>
+  </div>
+
+  <div id="appView" class="app hidden">
+    <aside class="sidebar">
+      <div class="side-brand">
+        <div class="brand-mark small"><img src="./Codex Logo.png" alt="CODE-X Logo"></div>
+        <div><b>Code-X SJDC Kurnool</b><small>Student &amp; Admin Portal</small></div>
+      </div>
+      <nav id="navigation">
+        <button class="nav-item active" data-page="overview">◫ <span>Overview</span></button>
+        <button class="nav-item admin-only" data-page="batches">▦ <span>Batches</span></button>
+        <button class="nav-item admin-only" data-page="students">♙ <span>Students</span></button>
+        <button class="nav-item" data-page="attendance">✓ <span>Attendance</span></button>
+        <button class="nav-item" data-page="marks">▤ <span>Marks & Results</span></button>
+        <button class="nav-item" data-page="exams">⌘ <span>Online Tests</span></button>
+        <button class="nav-item" data-page="certificates">✧ <span>Certificates</span></button>
+      </nav>
+      <div class="side-bottom">
+        <div class="user-chip">
+          <div class="avatar" id="avatar">C</div>
+          <div><b id="sideName">User</b><small id="sideRole">Student</small></div>
+        </div><button id="logoutBtn" class="logout">↪ Sign out</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">CODE-X SJDC KURNOOL</p>
+          <h2 id="pageTitle">Overview</h2>
+        </div>
+        <div class="top-right"><span class="status-dot"></span><span id="topRole">Student Portal</span></div>
+      </header>
+      <div id="notice" class="notice hidden"></div>
+
+      <section class="page" id="page-overview">
+        <div class="welcome">
+          <div>
+            <p class="eyebrow">YOUR CONTROL CENTER</p>
+            <h1>Welcome back, <span id="welcomeName">there</span>.</h1>
+            <p class="muted" id="welcomeDescription">Everything happening across your CODE-X activities.</p>
+          </div>
+          <div class="welcome-icon">✦</div>
+        </div>
+        <div class="stats admin-only">
+          <article class="stat"><span>Total students</span><strong id="statStudents">—</strong><small>Registered
+              learners</small></article>
+          <article class="stat"><span>Active batches</span><strong id="statBatches">—</strong><small>Learning
+              groups</small></article>
+          <article class="stat"><span>Attendance records</span><strong id="statAttendance">—</strong><small>Daily
+              entries</small></article>
+          <article class="stat"><span>Published tests</span><strong id="statExams">—</strong><small>Available
+              examinations</small></article>
+        </div>
+        <div class="panel admin-only">
+          <div class="panel-head">
+            <div>
+              <h3>Quick actions</h3>
+              <p class="muted">Jump into your regular tasks.</p>
+            </div>
+          </div>
+          <div class="quick-grid">
+            <button class="quick admin-only" data-goto="students"><b>＋</b><span>Add student</span></button><button
+              class="quick admin-only" data-goto="attendance"><b>✓</b><span>Mark attendance</span></button><button
+              class="quick" data-goto="exams"><b>⌘</b><span>Open tests</span></button><button class="quick"
+              data-goto="certificates"><b>✧</b><span>Certificates</span></button>
+          </div>
+        </div>
+        <div class="panel student-only" id="studentOverviewPanel">
+          <div class="panel-head"><div><h3>My Academic Summary</h3><p class="muted">Only your personal attendance and test performance.</p></div></div>
+          <div class="stats student-summary-stats">
+            <article class="stat"><span>My attendance</span><strong id="myAttendancePercent">—%</strong><small>Based on marked classes</small></article>
+            <article class="stat"><span>Classes attended</span><strong id="myPresentCount">—</strong><small>Present records</small></article>
+            <article class="stat"><span>Attendance records</span><strong id="myAttendanceCount">—</strong><small>Your records only</small></article>
+            <article class="stat"><span>My test results</span><strong id="myResultCount">—</strong><small>Published submissions</small></article>
+          </div>
+          <div class="quick-grid student-quick-grid">
+            <button class="quick" data-goto="attendance"><b>✓</b><span>My attendance</span></button>
+            <button class="quick" data-goto="marks"><b>▤</b><span>My marks</span></button>
+            <button class="quick" data-goto="exams"><b>⌘</b><span>Available tests</span></button>
+            <button class="quick" data-goto="certificates"><b>✧</b><span>My certificates</span></button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>My CODE-X profile</h3>
+              <p class="muted">Your account information.</p>
+            </div>
+          </div>
+          <div id="myProfile" class="profile-grid"></div>
+        </div>
+      </section>
+
+      <section class="page hidden" id="page-batches">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Create a batch</h3>
+              <p class="muted">Add a new CODE-X intake or learning group.</p>
+            </div>
+          </div>
+          <form id="batchForm" class="inline-form"><label>Batch name<input id="batchName" required
+                placeholder="Batch 2 (2026–2027)"></label><label>Academic year<input id="batchYear"
+                placeholder="2026–2027"></label><button class="primary">Create batch</button></form>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <h3>All batches</h3>
+          </div>
+          <div id="batchList" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <section class="page hidden" id="page-students">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Add student</h3>
+              <p class="muted">Create a student record. The student must also create an account using the same email.
+              </p>
+            </div>
+          </div>
+          <form id="studentForm" class="form-grid"><label>Student ID<input id="studentCode" required
+                placeholder="CODEX-2026-001"></label><label>Full name<input id="studentName"
+                required></label><label>Email<input id="studentEmail" type="email" required></label><label>Phone<input
+                id="studentPhone"></label><label>Batch<select id="studentBatch" required></select></label><button
+              class="primary">Save student</button></form>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Student directory</h3><button id="exportStudents" class="secondary">↓ Export CSV</button>
+          </div>
+          <div id="studentList" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <section class="page hidden" id="page-attendance">
+        <div class="panel admin-only">
+          <div class="panel-head">
+            <div>
+              <h3>Attendance register</h3>
+              <p class="muted">Select a batch and date, then mark each student.</p>
+            </div>
+          </div>
+          <div class="toolbar"><label>Batch<select id="attendanceBatch"></select></label><label>Date<input type="date"
+                id="attendanceDate"></label><button id="loadAttendance" class="secondary">Load students</button></div>
+          <div id="attendanceList" class="table-wrap"></div><button id="saveAttendance" class="primary hidden">Save
+            attendance</button>
+        </div>
+        <div class="panel student-only" id="studentAttendancePanel">
+          <div class="panel-head"><div><h3>My attendance</h3><p class="muted">Your personal date-wise attendance history.</p></div></div>
+          <div id="myAttendance" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <section class="page hidden" id="page-marks">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Marks & results</h3>
+              <p class="muted" id="marksDescription">Review exam scores and publish student performance.</p>
+            </div>
+          </div>
+          <div id="marksList" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <section class="page hidden" id="page-exams">
+        <div class="panel admin-only">
+          <div class="panel-head">
+            <div>
+              <h3>Create examination</h3>
+              <p class="muted">Create an MCQ or programming test.</p>
+            </div>
+          </div>
+          <form id="examForm" class="form-grid"><label>Exam title<input id="examTitle" required
+                placeholder="C Language Assessment"></label><label>Type<select id="examType">
+                <option value="mcq">MCQ</option>
+                <option value="programming">Programming</option>
+              </select></label><label>Duration (minutes)<input id="examDuration" type="number" min="1"
+                value="30"></label><label>Batch<select id="examBatch"></select></label><label
+              class="wide">Instructions<textarea id="examInstructions" rows="2"></textarea></label><button
+              class="primary">Create test</button></form>
+        </div>
+        <div class="panel admin-only">
+          <h3>Add question to an exam</h3>
+          <form id="questionForm" class="form-grid"><label>Exam<select
+                id="questionExam"></select></label><label>Question type<select id="questionType">
+                <option value="mcq">MCQ</option>
+                <option value="programming">Programming</option>
+              </select></label><label class="wide">Question<textarea id="questionText" required
+                rows="2"></textarea></label>
+            <div id="mcqFields" class="wide">
+              <div class="form-grid"><label>Option A<input id="optA"></label><label>Option B<input
+                    id="optB"></label><label>Option C<input id="optC"></label><label>Option D<input
+                    id="optD"></label><label>Correct option<select id="correct">
+                    <option value="A">A</option>
+                    <option value="B">B</option>
+                    <option value="C">C</option>
+                    <option value="D">D</option>
+                  </select></label></div>
+            </div><label>Marks<input id="questionMarks" type="number" value="1" min="1"></label><button
+              class="primary">Add question</button>
+          </form>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Available examinations</h3>
+          </div>
+          <div id="examList" class="cards-grid"></div>
+        </div>
+        <div class="panel hidden" id="takeExamPanel">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">EXAM IN PROGRESS</p>
+              <h3 id="takeExamTitle">Examination</h3>
+            </div><span class="timer" id="examTimer"></span>
+          </div>
+          <div id="examQuestion"></div><button id="nextQuestion" class="primary">Next question</button><button
+            id="submitExam" class="primary hidden">Submit test</button>
+        </div>
+      </section>
+
+      <section class="page hidden" id="page-certificates">
+        <div class="panel admin-only">
+          <div class="panel-head">
+            <div>
+              <h3>Generate certificate</h3>
+              <p class="muted">Create an individual PDF and optionally email it to the student.</p>
+            </div>
+          </div>
+          <form id="certificateForm" class="form-grid"><label>Student<select id="certificateStudent"
+                required></select></label><label>Certificate title<input id="certificateTitle"
+                value="Certificate of Appreciation"></label><label class="wide">Achievement / description<input
+                id="certificateDescription" value="For active participation and contribution to CODE-X."></label><label
+              class="wide">Signatory<input id="certificateSignatory" value="CODE-X Chair Person"></label><button
+              class="primary">Generate PDF</button><button type="button" id="generateEmail" class="secondary">Generate &
+              email PDF</button></form>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <h3 id="certificateHeading">My certificates</h3>
+          </div>
+          <div id="certificateList" class="table-wrap"></div>
+        </div>
+      </section>
+      <footer>© CODE-X • Student Development & Learning Community</footer>
+    </main>
+  </div>
+  <div id="toast" class="toast"></div>
+</body>
+
+</html>
