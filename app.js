@@ -75,6 +75,14 @@ async function loadBatches(){
  if(error)throw error;
  const opts=(data||[]).map(x=>`<option value="${x.id}">${safe(x.name)}</option>`).join("");
  ["studentBatch","attendanceBatch","examBatch","importBatch"].forEach(id=>{if($(id))$(id).innerHTML=opts});
+ 
+if ($("exportBatchSelect")) {
+  $("exportBatchSelect").innerHTML =
+    '<option value="">Select Batch</option>' +
+    (data || []).map(b =>
+      `<option value="${b.id}">${safe(b.name)}</option>`
+    ).join("");
+}
 }
 
 async function renderBatches(){
