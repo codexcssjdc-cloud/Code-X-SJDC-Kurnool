@@ -49,6 +49,17 @@
   overflow-x: auto;
 }
 
+.export-controls {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.export-controls select {
+  min-width: 180px;
+}
+
 /* CODE-X branding and role-specific portal views */
 .brand-mark {
     border-radius: 50%;
