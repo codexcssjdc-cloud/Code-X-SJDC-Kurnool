@@ -430,3 +430,50 @@ $("importExcel").onclick=async()=>{
   await refreshStats();
  }catch(e){err(e)}
 };
+
+
+async function renderStudents() {
+  const { data, error } = await sb
+    .from("students")
+    .select("*, batches(name)")
+    .order("full_name");
+
+  if (error) throw error;
+
+  const groups = {};
+
+  (data || []).forEach(student => {
+    const batchName = student.batches?.name || "Unassigned Batch";
+
+    if (!groups[batchName]) {
+      groups[batchName] = [];
+    }
+
+    groups[batchName].push(student);
+  });
+
+  const batchOrder = Object.keys(groups).sort((a, b) =>
+    a.localeCompare(b, undefined, { numeric: true })
+  );
+
+  $("studentList").innerHTML = batchOrder.map(batchName => `
+    <div class="batch-student-section">
+      <div class="batch-student-heading">
+        <h3>${safe(batchName)}</h3>
+        <span>${groups[batchName].length} Students</span>
+      </div>
+
+      <div class="table-wrap">
+        ${table(
+          ["Student ID", "Name", "Email", "Phone"],
+          groups[batchName].map(s => [
+            safe(s.student_code),
+            safe(s.full_name),
+            safe(s.email),
+            safe(s.phone || "—")
+          ])
+        )}
+      </div>
+    </div>
+  `).join("") || "<p>No students found.</p>";
+}
