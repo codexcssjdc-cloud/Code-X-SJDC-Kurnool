@@ -13,6 +13,57 @@
     --red: #ff7185;
     --radius: 18px
 }
+/* CODE-X branding and role-specific portal views */
+.brand-mark {
+    border-radius: 50%;
+    overflow: hidden;
+}
+
+.brand-mark img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    border-radius: 50%;
+}
+
+.brand-mark.small {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    background: #0f172a;
+    border: 1px solid #38bdf8;
+}
+
+.brand-mark.small img {
+    width: 100%;
+    height: 100%;
+}
+
+.student-summary-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 0 0 16px;
+}
+
+.student-quick-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.student-only {
+    display: block;
+}
+
+@media(max-width:950px) {
+    .student-summary-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media(max-width:620px) {
+    .student-quick-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
 
 * {
     box-sizing: border-box
