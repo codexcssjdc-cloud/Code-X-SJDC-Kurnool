@@ -131,11 +131,46 @@ async function renderStudents(){
  $("studentList").innerHTML=table(["Student ID","Name","Email","Batch"],(data||[]).map(s=>[safe(s.student_code),safe(s.full_name),safe(s.email),safe(s.batches?.name||"—")]));
 }
 
-$("exportStudents").onclick=async()=>{
- const {data,error}=await sb.from("students").select("student_code,full_name,email,phone").order("full_name");
- if(error)return err(error);
- downloadCSV("codex-students.csv",data);
+
+$("exportSelectedBatch").onclick = async () => {
+  try {
+    const batchId = $("exportBatchSelect").value;
+
+    if (!batchId) {
+      return toast("Please select a batch first.");
+    }
+
+    const { data: batch, error: batchError } = await sb
+      .from("batches")
+      .select("name")
+      .eq("id", batchId)
+      .single();
+
+    if (batchError) throw batchError;
+
+    const { data, error } = await sb
+      .from("students")
+      .select("student_code,full_name,email,phone")
+      .eq("batch_id", batchId)
+      .order("full_name");
+
+    if (error) throw error;
+
+    if (!data || !data.length) {
+      return toast("No students found in this batch.");
+    }
+
+    downloadCSV(
+      batch.name.replace(/[^a-z0-9]/gi, "_") + "_Students.csv",
+      data
+    );
+
+    toast("Selected batch exported successfully.");
+  } catch (e) {
+    err(e);
+  }
 };
+
 
 function downloadCSV(name,rows){
  if(!rows?.length)return toast("No data to export");
