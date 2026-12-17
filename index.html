@@ -6,8 +6,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Code-X SJDC Kurnool</title>
+
   <link rel="icon" type="image/webp" href="./Codex Logo.png">
   <link rel="stylesheet" href="styles.css">
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="config.js"></script>
@@ -15,13 +17,17 @@
 </head>
 
 <body>
+
+  <!-- AUTHENTICATION -->
   <div id="authView" class="auth-wrap">
     <section class="auth-card">
+
       <div class="brand-mark">
         <img src="./Codex Logo.png" alt="CODE-X Logo">
       </div>
 
       <p class="eyebrow">CODE-X • STUDENT, TRAINER & ADMIN PLATFORM</p>
+
       <h1>Code-X Batch Data <span>&</span><br>Test Center</h1>
 
       <div class="tabs">
@@ -30,6 +36,7 @@
       </div>
 
       <form id="authForm">
+
         <label>Full name
           <input id="authName" autocomplete="name" placeholder="Your full name">
         </label>
@@ -45,26 +52,35 @@
         </label>
 
         <button class="primary full" id="authSubmit">Sign in</button>
+
       </form>
 
       <p id="authMessage" class="message"></p>
+
     </section>
   </div>
 
+  <!-- MAIN APPLICATION -->
   <div id="appView" class="app hidden">
 
+    <!-- SIDEBAR -->
     <aside class="sidebar">
+
       <div class="side-brand">
+
         <div class="brand-mark small">
           <img src="./Codex Logo.png" alt="CODE-X Logo">
         </div>
+
         <div>
           <b>Code-X SJDC Kurnool</b>
-          <small>Student, Trainer &amp; Admin Portal</small>
+          <small>Student, Trainer & Admin Portal</small>
         </div>
+
       </div>
 
       <nav id="navigation">
+
         <button class="nav-item active" data-page="overview">
           ◫ <span>Overview</span>
         </button>
@@ -96,24 +112,33 @@
         <button class="nav-item trainer-hide" data-page="exams">
           ⌘ <span>Online Tests</span>
         </button>
+
       </nav>
 
       <div class="side-bottom">
+
         <div class="user-chip">
+
           <div class="avatar" id="avatar">C</div>
+
           <div>
             <b id="sideName">User</b>
             <small id="sideRole">Student</small>
           </div>
+
         </div>
 
         <button id="logoutBtn" class="logout">↪ Sign out</button>
+
       </div>
+
     </aside>
 
+    <!-- MAIN CONTENT -->
     <main class="main">
 
       <header class="topbar">
+
         <div>
           <p class="eyebrow">CODE-X SJDC KURNOOL</p>
           <h2 id="pageTitle">Overview</h2>
@@ -123,6 +148,7 @@
           <span class="status-dot"></span>
           <span id="topRole">Student Portal</span>
         </div>
+
       </header>
 
       <div id="notice" class="notice hidden"></div>
@@ -131,18 +157,24 @@
       <section class="page" id="page-overview">
 
         <div class="welcome">
+
           <div>
             <p class="eyebrow">YOUR CONTROL CENTER</p>
+
             <h1>Welcome back, <span id="welcomeName">there</span>.</h1>
+
             <p class="muted" id="welcomeDescription">
               Everything happening across your CODE-X activities.
             </p>
           </div>
+
           <div class="welcome-icon">✦</div>
+
         </div>
 
         <!-- ADMIN STATISTICS -->
         <div class="stats admin-only">
+
           <article class="stat">
             <span>Total students</span>
             <strong id="statStudents">—</strong>
@@ -166,10 +198,12 @@
             <strong id="statExams">—</strong>
             <small>Available examinations</small>
           </article>
+
         </div>
 
-        <!-- ADMIN QUICK ACTIONS -->
+        <!-- QUICK ACTIONS -->
         <div class="panel admin-only">
+
           <div class="panel-head">
             <div>
               <h3>Quick actions</h3>
@@ -178,6 +212,7 @@
           </div>
 
           <div class="quick-grid">
+
             <button class="quick admin-only" data-goto="students">
               <b>＋</b><span>Add student</span>
             </button>
@@ -189,11 +224,14 @@
             <button class="quick" data-goto="exams">
               <b>⌘</b><span>Open tests</span>
             </button>
+
           </div>
+
         </div>
 
         <!-- STUDENT DASHBOARD -->
         <div class="panel student-only" id="studentOverviewPanel">
+
           <div class="panel-head">
             <div>
               <h3>My Academic Summary</h3>
@@ -204,6 +242,7 @@
           </div>
 
           <div class="stats student-summary-stats">
+
             <article class="stat">
               <span>My attendance</span>
               <strong id="myAttendancePercent">—%</strong>
@@ -227,9 +266,11 @@
               <strong id="myResultCount">—</strong>
               <small>Published submissions</small>
             </article>
+
           </div>
 
           <div class="quick-grid student-quick-grid">
+
             <button class="quick" data-goto="attendance">
               <b>✓</b><span>My attendance</span>
             </button>
@@ -241,11 +282,14 @@
             <button class="quick" data-goto="exams">
               <b>⌘</b><span>Available tests</span>
             </button>
+
           </div>
+
         </div>
 
         <!-- TRAINER DASHBOARD -->
         <div class="panel trainer-only hidden" id="trainerOverviewPanel">
+
           <div class="panel-head">
             <div>
               <h3>Trainer Workspace</h3>
@@ -256,6 +300,7 @@
           </div>
 
           <div class="quick-grid">
+
             <button class="quick" data-goto="attendance">
               <b>✓</b>
               <span>Mark attendance</span>
@@ -265,25 +310,32 @@
               <b>▤</b>
               <span>View test results</span>
             </button>
+
           </div>
+
         </div>
 
         <!-- PROFILE -->
         <div class="panel">
+
           <div class="panel-head">
             <div>
               <h3>My CODE-X profile</h3>
               <p class="muted">Your account information.</p>
             </div>
           </div>
+
           <div id="myProfile" class="profile-grid"></div>
+
         </div>
 
       </section>
 
       <!-- BATCHES -->
       <section class="page hidden" id="page-batches">
+
         <div class="panel">
+
           <div class="panel-head">
             <div>
               <h3>Create a batch</h3>
@@ -294,6 +346,7 @@
           </div>
 
           <form id="batchForm" class="inline-form">
+
             <label>Batch name
               <input id="batchName" required placeholder="Batch 2 (2026–2027)">
             </label>
@@ -303,9 +356,11 @@
             </label>
 
             <button class="primary">Create batch</button>
+
           </form>
 
           <div class="csv-import">
+
             <label>Import batch details from CSV
               <input id="batchCsvFile" type="file" accept=".csv,text/csv">
             </label>
@@ -318,20 +373,28 @@
               CSV columns: <b>name</b> (or batch_name) and
               <b>academic_year</b> (or year).
             </small>
+
           </div>
+
         </div>
 
         <div class="panel">
+
           <div class="panel-head">
             <h3>All batches</h3>
           </div>
+
           <div id="batchList" class="table-wrap"></div>
+
         </div>
+
       </section>
 
       <!-- STUDENTS -->
       <section class="page hidden" id="page-students">
+
         <div class="panel">
+
           <div class="panel-head">
             <div>
               <h3>Add student</h3>
@@ -343,6 +406,7 @@
           </div>
 
           <form id="studentForm" class="form-grid">
+
             <label>Student ID
               <input id="studentCode" required placeholder="CODEX-2026-001">
             </label>
@@ -364,36 +428,72 @@
             </label>
 
             <button class="primary">Save student</button>
-          </form>
-        </div>
-        
-<div class="panel">
-          <div class="panel-head"><h3>Import students from Excel</h3></div>
-          <div class="export-controls">
-            <label>Assign imported students to batch<select id="importBatch"></select></label>
-            <label>Excel file<input id="studentExcel" type="file" accept=".xlsx,.xls"></label>
-            <button id="previewExcel" type="button" class="secondary">Preview Excel</button>
-            <button id="importExcel" type="button" class="primary" disabled>Import Students</button>
-          </div>
-          <div id="excelPreview" class="table-wrap"></div>
-        </div>
 
-        <div class="export-controls batch-export-controls">
-          <label>Export students from batch<select id="exportBatchSelect"><option value="">Select Batch</option></select></label>
-          <button id="exportSelectedBatch" class="secondary" type="button">↓ Export Selected Batch</button>
+          </form>
+
         </div>
 
         <div class="panel">
-          <div class="panel-head"><h3>Student directory</h3></div>
-          <div id="studentList" class="table-wrap"></div>
+
+          <div class="panel-head">
+            <h3>Import students from Excel</h3>
+          </div>
+
+          <div class="export-controls">
+
+            <label>Assign imported students to batch
+              <select id="importBatch"></select>
+            </label>
+
+            <label>Excel file
+              <input id="studentExcel" type="file" accept=".xlsx,.xls">
+            </label>
+
+            <button id="previewExcel" type="button" class="secondary">
+              Preview Excel
+            </button>
+
+            <button id="importExcel" type="button" class="primary" disabled>
+              Import Students
+            </button>
+
+          </div>
+
+          <div id="excelPreview" class="table-wrap"></div>
+
         </div>
+
+        <div class="export-controls batch-export-controls">
+
+          <label>Export students from batch
+            <select id="exportBatchSelect">
+              <option value="">Select Batch</option>
+            </select>
+          </label>
+
+          <button id="exportSelectedBatch" class="secondary" type="button">
+            ↓ Export Selected Batch
+          </button>
+
+        </div>
+
+        <div class="panel">
+
+          <div class="panel-head">
+            <h3>Student directory</h3>
+          </div>
+
+          <div id="studentList" class="table-wrap"></div>
+
+        </div>
+
       </section>
 
       <!-- ATTENDANCE -->
       <section class="page hidden" id="page-attendance">
 
-        <!-- ADMIN AND TRAINER ATTENDANCE REGISTER -->
         <div class="panel staff-only hidden" id="staffAttendancePanel">
+
           <div class="panel-head">
             <div>
               <h3>Attendance register</h3>
@@ -404,6 +504,7 @@
           </div>
 
           <div class="toolbar">
+
             <label>Batch
               <select id="attendanceBatch"></select>
             </label>
@@ -415,6 +516,7 @@
             <button id="loadAttendance" class="secondary">
               Load students
             </button>
+
           </div>
 
           <div id="attendanceList" class="table-wrap"></div>
@@ -424,21 +526,44 @@
           </button>
 
           <div class="panel attendance-history-panel" id="attendanceHistoryPanel">
+
             <div class="panel-head">
-              <div><h3>Attendance History</h3><p class="muted">Admin and Trainers can view saved attendance for every batch.</p></div>
+              <div>
+                <h3>Attendance History</h3>
+                <p class="muted">
+                  Admin and Trainers can view saved attendance for every batch.
+                </p>
+              </div>
             </div>
+
             <div class="toolbar">
-              <label>Batch<select id="historyBatch"></select></label>
-              <label>Date<input type="date" id="historyDate"></label>
-              <button id="loadHistory" type="button" class="secondary">View attendance</button>
-              <button id="exportAttendanceHistory" type="button" class="secondary">Export CSV</button>
+
+              <label>Batch
+                <select id="historyBatch"></select>
+              </label>
+
+              <label>Date
+                <input type="date" id="historyDate">
+              </label>
+
+              <button id="loadHistory" type="button" class="secondary">
+                View attendance
+              </button>
+
+              <button id="exportAttendanceHistory" type="button" class="secondary">
+                Export CSV
+              </button>
+
             </div>
+
             <div id="attendanceHistory" class="table-wrap"></div>
+
           </div>
+
         </div>
 
-        <!-- STUDENT ATTENDANCE -->
         <div class="panel student-only" id="studentAttendancePanel">
+
           <div class="panel-head">
             <div>
               <h3>My attendance</h3>
@@ -449,12 +574,16 @@
           </div>
 
           <div id="myAttendance" class="table-wrap"></div>
+
         </div>
+
       </section>
 
       <!-- MARKS AND RESULTS -->
       <section class="page hidden" id="page-marks">
+
         <div class="panel">
+
           <div class="panel-head">
             <div>
               <h3>Marks & Results</h3>
@@ -465,60 +594,231 @@
           </div>
 
           <div id="marksList" class="table-wrap"></div>
+
         </div>
+
       </section>
 
-      <!-- ASSIGNMENTS: ADMIN/TRAINER CREATE; STUDENTS SUBMIT -->
+      <!-- ASSIGNMENTS -->
       <section class="page hidden" id="page-assignments">
+
+        <!-- ADMIN AND TRAINER CREATE ASSIGNMENTS -->
         <div class="panel staff-only hidden" id="assignmentCreatePanel">
-          <div class="panel-head"><div><h3>Post an Assignment</h3><p class="muted">Publish work for a selected batch.</p></div></div>
+
+          <div class="panel-head">
+            <div>
+              <h3>Post an Assignment</h3>
+              <p class="muted">
+                Publish work for a selected batch.
+              </p>
+            </div>
+          </div>
+
           <form id="assignmentForm" class="form-grid">
-            <label>Assignment title<input id="assignmentTitle" required maxlength="160"></label>
-            <label>Batch<select id="assignmentBatch" required></select></label>
-            <label>Due date<input id="assignmentDue" type="date"></label>
-            <label>Attachment (optional)<input id="assignmentFile" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.png,.jpg,.jpeg"></label>
-            <label class="wide">Instructions / Question<textarea id="assignmentDescription" rows="4" required></textarea></label>
-            <button class="primary" type="submit">Post Assignment</button>
-          </form>
-        </div>
-        <div class="panel"><div class="panel-head"><div><h3>Assignments</h3><p class="muted">Open the assignment and submit your work here.</p></div><button id="refreshAssignments" class="secondary" type="button">Refresh</button></div><div id="assignmentList" class="cards-grid"></div></div>
-        <div class="panel hidden" id="assignmentSubmitPanel">
-          <div class="panel-head"><div><h3 id="submitAssignmentTitle">Submit Assignment</h3><p class="muted" id="submitAssignmentDue"></p></div></div>
-          <form id="assignmentSubmissionForm" class="form-grid">
-            <label class="wide">Your answer<textarea id="assignmentAnswer" rows="6" placeholder="Type your answer here..."></textarea></label>
-            <label class="wide">Upload your work (optional)<input id="submissionFile" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.png,.jpg,.jpeg,.zip"></label>
-            <button class="primary" type="submit">Submit Assignment</button>
-            <button class="secondary" id="cancelAssignmentSubmit" type="button">Cancel</button>
-          </form>
-        </div>
-        <div class="panel staff-only hidden"><div class="panel-head"><h3>Student Submissions</h3></div><div id="assignmentSubmissions" class="table-wrap"></div></div>
-      </section>
 
-      <!-- BATCH AND ACADEMIC-YEAR SPECIFIC LEARNING MATERIALS -->
-      <section class="page hidden" id="page-resources">
-        <div class="panel staff-only hidden">
-          <div class="panel-head"><div><h3>Upload Syllabus or Notes</h3><p class="muted">Choose the batch, academic year and resource type.</p></div></div>
-          <form id="resourceForm" class="form-grid">
-            <label>Title<input id="resourceTitle" required maxlength="160"></label>
-            <label>Batch<select id="resourceBatch" required></select></label>
-            <label>Academic year<input id="resourceYear" required placeholder="2026-2027"></label>
-            <label>Type<select id="resourceType"><option value="syllabus">Syllabus</option><option value="notes">Notes</option></select></label>
-            <label class="wide">Description<textarea id="resourceDescription" rows="3"></textarea></label>
-            <label class="wide">File<input id="resourceFile" type="file" required accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.png,.jpg,.jpeg,.zip"></label>
-            <button class="primary" type="submit">Upload Resource</button>
+            <label>Assignment title
+              <input id="assignmentTitle" required maxlength="160">
+            </label>
+
+            <label>Batch
+              <select id="assignmentBatch" required></select>
+            </label>
+
+            <label>Due date
+              <input id="assignmentDue" type="date">
+            </label>
+
+            <label>Attachment (optional)
+              <input id="assignmentFile" type="file"
+                accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.png,.jpg,.jpeg">
+            </label>
+
+            <label class="wide">Instructions / Question
+              <textarea id="assignmentDescription" rows="4" required></textarea>
+            </label>
+
+            <button class="primary" type="submit">
+              Post Assignment
+            </button>
+
           </form>
+
         </div>
+
+        <!-- ASSIGNMENT LIST AND MANAGEMENT -->
         <div class="panel">
-          <div class="panel-head"><div><h3>Learning Materials</h3><p class="muted">Students see resources assigned to their own batch and academic year.</p></div><button id="refreshResources" class="secondary" type="button">Refresh</button></div>
-          <div class="toolbar"><label>Resource type<select id="resourceFilter"><option value="all">All resources</option><option value="syllabus">Syllabus</option><option value="notes">Notes</option></select></label></div>
-          <div id="resourceList" class="cards-grid"></div>
+
+          <div class="panel-head">
+
+            <div>
+              <h3>Assignments</h3>
+              <p class="muted">
+                Open the assignment and submit your work here.
+              </p>
+            </div>
+
+            <button id="refreshAssignments" class="secondary" type="button">
+              Refresh
+            </button>
+
+          </div>
+
+          <!--
+            app.js should render assignment cards here.
+
+            For Admin and Trainer:
+            Start, Stop and Delete controls.
+
+            For Students:
+            Assignment details and Submit button.
+
+            Each assignment should show its status:
+            Active or Stopped.
+          -->
+
+          <div id="assignmentList" class="cards-grid"></div>
+
         </div>
+
+        <!-- STUDENT SUBMISSION -->
+        <div class="panel hidden" id="assignmentSubmitPanel">
+
+          <div class="panel-head">
+            <div>
+              <h3 id="submitAssignmentTitle">Submit Assignment</h3>
+              <p class="muted" id="submitAssignmentDue"></p>
+            </div>
+          </div>
+
+          <form id="assignmentSubmissionForm" class="form-grid">
+
+            <label class="wide">Your answer
+              <textarea id="assignmentAnswer" rows="6"
+                placeholder="Type your answer here..."></textarea>
+            </label>
+
+            <label class="wide">Upload your work (optional)
+              <input id="submissionFile" type="file"
+                accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.png,.jpg,.jpeg,.zip">
+            </label>
+
+            <button class="primary" type="submit">
+              Submit Assignment
+            </button>
+
+            <button class="secondary" id="cancelAssignmentSubmit" type="button">
+              Cancel
+            </button>
+
+          </form>
+
+        </div>
+
+        <!-- STAFF VIEW STUDENT SUBMISSIONS -->
+        <div class="panel staff-only hidden">
+
+          <div class="panel-head">
+            <h3>Student Submissions</h3>
+          </div>
+
+          <div id="assignmentSubmissions" class="table-wrap"></div>
+
+        </div>
+
       </section>
 
-      <!-- ONLINE TESTS: ADMIN AND STUDENT ONLY -->
+      <!-- SYLLABUS AND NOTES -->
+      <section class="page hidden" id="page-resources">
+
+        <div class="panel staff-only hidden">
+
+          <div class="panel-head">
+            <div>
+              <h3>Upload Syllabus or Notes</h3>
+              <p class="muted">
+                Choose the batch, academic year and resource type.
+              </p>
+            </div>
+          </div>
+
+          <form id="resourceForm" class="form-grid">
+
+            <label>Title
+              <input id="resourceTitle" required maxlength="160">
+            </label>
+
+            <label>Batch
+              <select id="resourceBatch" required></select>
+            </label>
+
+            <label>Academic year
+              <input id="resourceYear" required placeholder="2026-2027">
+            </label>
+
+            <label>Type
+              <select id="resourceType">
+                <option value="syllabus">Syllabus</option>
+                <option value="notes">Notes</option>
+              </select>
+            </label>
+
+            <label class="wide">Description
+              <textarea id="resourceDescription" rows="3"></textarea>
+            </label>
+
+            <label class="wide">File
+              <input id="resourceFile" type="file" required
+                accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.png,.jpg,.jpeg,.zip">
+            </label>
+
+            <button class="primary" type="submit">
+              Upload Resource
+            </button>
+
+          </form>
+
+        </div>
+
+        <div class="panel">
+
+          <div class="panel-head">
+
+            <div>
+              <h3>Learning Materials</h3>
+              <p class="muted">
+                Students see resources assigned to their own batch and academic year.
+              </p>
+            </div>
+
+            <button id="refreshResources" class="secondary" type="button">
+              Refresh
+            </button>
+
+          </div>
+
+          <div class="toolbar">
+
+            <label>Resource type
+              <select id="resourceFilter">
+                <option value="all">All resources</option>
+                <option value="syllabus">Syllabus</option>
+                <option value="notes">Notes</option>
+              </select>
+            </label>
+
+          </div>
+
+          <div id="resourceList" class="cards-grid"></div>
+
+        </div>
+
+      </section>
+
+      <!-- ONLINE TESTS -->
       <section class="page hidden trainer-hide" id="page-exams">
 
         <div class="panel admin-only">
+
           <div class="panel-head">
             <div>
               <h3>Create examination</h3>
@@ -529,6 +829,7 @@
           </div>
 
           <form id="examForm" class="form-grid">
+
             <label>Exam title
               <input id="examTitle" required placeholder="C Language Assessment">
             </label>
@@ -553,13 +854,17 @@
             </label>
 
             <button class="primary">Create test</button>
+
           </form>
+
         </div>
 
         <div class="panel admin-only">
+
           <h3>Add question to an exam</h3>
 
           <form id="questionForm" class="form-grid">
+
             <label>Exam
               <select id="questionExam"></select>
             </label>
@@ -576,7 +881,9 @@
             </label>
 
             <div id="mcqFields" class="wide">
+
               <div class="form-grid">
+
                 <label>Option A
                   <input id="optA">
                 </label>
@@ -601,7 +908,9 @@
                     <option value="D">D</option>
                   </select>
                 </label>
+
               </div>
+
             </div>
 
             <label>Marks
@@ -609,24 +918,32 @@
             </label>
 
             <button class="primary">Add question</button>
+
           </form>
+
         </div>
 
         <div class="panel">
+
           <div class="panel-head">
             <h3>Available examinations</h3>
           </div>
+
           <div id="examList" class="cards-grid"></div>
+
         </div>
 
         <div class="panel hidden" id="takeExamPanel">
+
           <div class="panel-head">
+
             <div>
               <p class="eyebrow">EXAM IN PROGRESS</p>
               <h3 id="takeExamTitle">Examination</h3>
             </div>
 
             <span class="timer" id="examTimer"></span>
+
           </div>
 
           <div id="examQuestion"></div>
@@ -638,6 +955,7 @@
           <button id="submitExam" class="primary hidden">
             Submit test
           </button>
+
         </div>
 
       </section>
@@ -647,6 +965,7 @@
       </footer>
 
     </main>
+
   </div>
 
   <div id="toast" class="toast"></div>
