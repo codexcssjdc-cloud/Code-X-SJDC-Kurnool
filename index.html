@@ -67,7 +67,6 @@
     <aside class="sidebar">
 
       <div class="side-brand">
-
         <div class="brand-mark small">
           <img src="./Codex Logo.png" alt="CODE-X Logo">
         </div>
@@ -76,7 +75,6 @@
           <b>Code-X SJDC Kurnool</b>
           <small>Student, Trainer & Admin Portal</small>
         </div>
-
       </div>
 
       <nav id="navigation">
@@ -118,14 +116,12 @@
       <div class="side-bottom">
 
         <div class="user-chip">
-
           <div class="avatar" id="avatar">C</div>
 
           <div>
             <b id="sideName">User</b>
             <small id="sideRole">Student</small>
           </div>
-
         </div>
 
         <button id="logoutBtn" class="logout">↪ Sign out</button>
@@ -138,7 +134,6 @@
     <main class="main">
 
       <header class="topbar">
-
         <div>
           <p class="eyebrow">CODE-X SJDC KURNOOL</p>
           <h2 id="pageTitle">Overview</h2>
@@ -148,7 +143,6 @@
           <span class="status-dot"></span>
           <span id="topRole">Student Portal</span>
         </div>
-
       </header>
 
       <div id="notice" class="notice hidden"></div>
@@ -157,22 +151,17 @@
       <section class="page" id="page-overview">
 
         <div class="welcome">
-
           <div>
             <p class="eyebrow">YOUR CONTROL CENTER</p>
-
             <h1>Welcome back, <span id="welcomeName">there</span>.</h1>
-
             <p class="muted" id="welcomeDescription">
               Everything happening across your CODE-X activities.
             </p>
           </div>
 
           <div class="welcome-icon">✦</div>
-
         </div>
 
-        <!-- ADMIN STATISTICS -->
         <div class="stats admin-only">
 
           <article class="stat">
@@ -201,7 +190,6 @@
 
         </div>
 
-        <!-- QUICK ACTIONS -->
         <div class="panel admin-only">
 
           <div class="panel-head">
@@ -226,10 +214,8 @@
             </button>
 
           </div>
-
         </div>
 
-        <!-- STUDENT DASHBOARD -->
         <div class="panel student-only" id="studentOverviewPanel">
 
           <div class="panel-head">
@@ -284,10 +270,8 @@
             </button>
 
           </div>
-
         </div>
 
-        <!-- TRAINER DASHBOARD -->
         <div class="panel trainer-only hidden" id="trainerOverviewPanel">
 
           <div class="panel-head">
@@ -302,20 +286,16 @@
           <div class="quick-grid">
 
             <button class="quick" data-goto="attendance">
-              <b>✓</b>
-              <span>Mark attendance</span>
+              <b>✓</b><span>Mark attendance</span>
             </button>
 
             <button class="quick" data-goto="marks">
-              <b>▤</b>
-              <span>View test results</span>
+              <b>▤</b><span>View test results</span>
             </button>
 
           </div>
-
         </div>
 
-        <!-- PROFILE -->
         <div class="panel">
 
           <div class="panel-head">
@@ -375,7 +355,6 @@
             </small>
 
           </div>
-
         </div>
 
         <div class="panel">
@@ -430,7 +409,6 @@
             <button class="primary">Save student</button>
 
           </form>
-
         </div>
 
         <div class="panel">
@@ -477,10 +455,31 @@
 
         </div>
 
+        <!-- STUDENT DIRECTORY WITH BATCH FILTER -->
         <div class="panel">
 
           <div class="panel-head">
-            <h3>Student directory</h3>
+            <div>
+              <h3>Student Directory</h3>
+              <p class="muted">
+                View student details separately according to their batches.
+              </p>
+            </div>
+          </div>
+
+          <div class="toolbar">
+
+            <label>Filter students by batch
+              <select id="studentDirectoryBatch">
+                <option value="">All Batches</option>
+              </select>
+            </label>
+
+            <button id="refreshStudentDirectory" type="button"
+              class="secondary">
+              Refresh Directory
+            </button>
+
           </div>
 
           <div id="studentList" class="table-wrap"></div>
@@ -550,7 +549,8 @@
                 View attendance
               </button>
 
-              <button id="exportAttendanceHistory" type="button" class="secondary">
+              <button id="exportAttendanceHistory" type="button"
+                class="secondary">
                 Export CSV
               </button>
 
@@ -559,7 +559,6 @@
             <div id="attendanceHistory" class="table-wrap"></div>
 
           </div>
-
         </div>
 
         <div class="panel student-only" id="studentAttendancePanel">
@@ -602,7 +601,6 @@
       <!-- ASSIGNMENTS -->
       <section class="page hidden" id="page-assignments">
 
-        <!-- ADMIN AND TRAINER CREATE ASSIGNMENTS -->
         <div class="panel staff-only hidden" id="assignmentCreatePanel">
 
           <div class="panel-head">
@@ -642,10 +640,8 @@
             </button>
 
           </form>
-
         </div>
 
-        <!-- ASSIGNMENT LIST AND MANAGEMENT -->
         <div class="panel">
 
           <div class="panel-head">
@@ -663,24 +659,10 @@
 
           </div>
 
-          <!--
-            app.js should render assignment cards here.
-
-            For Admin and Trainer:
-            Start, Stop and Delete controls.
-
-            For Students:
-            Assignment details and Submit button.
-
-            Each assignment should show its status:
-            Active or Stopped.
-          -->
-
           <div id="assignmentList" class="cards-grid"></div>
 
         </div>
 
-        <!-- STUDENT SUBMISSION -->
         <div class="panel hidden" id="assignmentSubmitPanel">
 
           <div class="panel-head">
@@ -711,10 +693,8 @@
             </button>
 
           </form>
-
         </div>
 
-        <!-- STAFF VIEW STUDENT SUBMISSIONS -->
         <div class="panel staff-only hidden">
 
           <div class="panel-head">
@@ -776,7 +756,6 @@
             </button>
 
           </form>
-
         </div>
 
         <div class="panel">
@@ -856,7 +835,6 @@
             <button class="primary">Create test</button>
 
           </form>
-
         </div>
 
         <div class="panel admin-only">
@@ -910,7 +888,6 @@
                 </label>
 
               </div>
-
             </div>
 
             <label>Marks
@@ -920,7 +897,6 @@
             <button class="primary">Add question</button>
 
           </form>
-
         </div>
 
         <div class="panel">
