@@ -11,203 +11,281 @@ const today = () => new Date().toISOString().slice(0, 10);
 const BUCKET = 'codex-learning';
 
 function safe(value) {
-  return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 function toast(message) {
-  const el = $('toast');
-  if (!el) return alert(message);
-  el.textContent = message; el.classList.add('show');
-  setTimeout(() => el.classList.remove('show'), 3200);
+    const el = $('toast');
+    if (!el) return alert(message);
+    el.textContent = message; el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 3200);
 }
 function err(error) { console.error(error); toast(error?.message || String(error)); }
-function isAdmin() { return profile?.role === 'admin'; }
-function isTrainer() { return profile?.role === 'trainer'; }
-function isStaff() { return isAdmin() || isTrainer(); }
+function isAdmin() {
+    return String(profile?.role || '').trim().toLowerCase() === 'admin';
+}
+
+function isTrainer() {
+    return String(profile?.role || '').trim().toLowerCase() === 'trainer';
+}
+
+function isStaff() {
+    return isAdmin() || isTrainer();
+}
+
 function setMessage(message) { if ($('authMessage')) $('authMessage').textContent = message; }
-function setOptions(id, rows, labelFn, placeholder='Select Batch', keep=true) {
-  const el = $(id); if (!el) return;
-  const old = keep ? el.value : '';
-  el.innerHTML = '';
-  const first = document.createElement('option'); first.value=''; first.textContent=placeholder; el.appendChild(first);
-  rows.forEach(row => { const op=document.createElement('option'); op.value=row.id; op.textContent=labelFn(row); el.appendChild(op); });
-  if (rows.some(r => r.id === old)) el.value=old;
-  el.disabled = false;
+function setOptions(id, rows, labelFn, placeholder = 'Select Batch', keep = true) {
+    const el = $(id); if (!el) return;
+    const old = keep ? el.value : '';
+    el.innerHTML = '';
+    const first = document.createElement('option'); first.value = ''; first.textContent = placeholder; el.appendChild(first);
+    rows.forEach(row => { const op = document.createElement('option'); op.value = row.id; op.textContent = labelFn(row); el.appendChild(op); });
+    if (rows.some(r => r.id === old)) el.value = old;
+    el.disabled = false;
 }
 function renderTable(headers, rows) {
-  return `<table><thead><tr>${headers.map(h=>`<th>${safe(h)}</th>`).join('')}</tr></thead><tbody>${rows.length ? rows.map(r=>`<tr>${r.map(v=>`<td>${v ?? ''}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${headers.length}" class="muted">No records found.</td></tr>`}</tbody></table>`;
+    return `<table><thead><tr>${headers.map(h => `<th>${safe(h)}</th>`).join('')}</tr></thead><tbody>${rows.length ? rows.map(r => `<tr>${r.map(v => `<td>${v ?? ''}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${headers.length}" class="muted">No records found.</td></tr>`}</tbody></table>`;
 }
 function csvDownload(filename, rows) {
-  if (!rows?.length) return toast('No records to export.');
-  const keys=Object.keys(rows[0]);
-  const csv=[keys.join(','), ...rows.map(r=>keys.map(k=>'"'+String(r[k]??'').replace(/"/g,'""')+'"').join(','))].join('\r\n');
-  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
-  const a=document.createElement('a'); a.href=url; a.download=filename; a.click(); URL.revokeObjectURL(url);
+    if (!rows?.length) return toast('No records to export.');
+    const keys = Object.keys(rows[0]);
+    const csv = [keys.join(','), ...rows.map(r => keys.map(k => '"' + String(r[k] ?? '').replace(/"/g, '""') + '"').join(','))].join('\r\n');
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    const a = document.createElement('a'); a.href = url; a.download = filename; a.click(); URL.revokeObjectURL(url);
 }
 async function uploadFile(file, folder) {
-  if (!file) return null;
-  const clean=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
-  const path=`${folder}/${user.id}/${Date.now()}-${clean}`;
-  const {error}=await sb.storage.from(BUCKET).upload(path,file,{upsert:false});
-  if(error) throw error;
-  return path;
+    if (!file) return null;
+    const clean = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+    const path = `${folder}/${user.id}/${Date.now()}-${clean}`;
+    const { error } = await sb.storage.from(BUCKET).upload(path, file, { upsert: false });
+    if (error) throw error;
+    return path;
 }
 function fileLink(path) {
-  if (!path) return '';
-  const {data}=sb.storage.from(BUCKET).getPublicUrl(path);
-  return data?.publicUrl || '';
+    if (!path) return '';
+    const { data } = sb.storage.from(BUCKET).getPublicUrl(path);
+    return data?.publicUrl || '';
 }
 async function downloadLink(path) {
-  const {data,error}=await sb.storage.from(BUCKET).createSignedUrl(path,3600);
-  if(error) throw error;
-  window.open(data.signedUrl,'_blank','noopener');
+    const { data, error } = await sb.storage.from(BUCKET).createSignedUrl(path, 3600);
+    if (error) throw error;
+    window.open(data.signedUrl, '_blank', 'noopener');
 }
 
 /* Authentication */
-let authMode='login';
+let authMode = 'login';
 function setAuthMode(mode) {
-  authMode=mode;
-  document.querySelectorAll('[data-auth]').forEach(b=>b.classList.toggle('active',b.dataset.auth===mode));
-  if($('authName')) $('authName').parentElement.classList.toggle('hidden',mode==='login');
-  if($('authSubmit')) $('authSubmit').textContent=mode==='login'?'Sign in':'Create student account';
+    authMode = mode;
+    document.querySelectorAll('[data-auth]').forEach(b => b.classList.toggle('active', b.dataset.auth === mode));
+    if ($('authName')) $('authName').parentElement.classList.toggle('hidden', mode === 'login');
+    if ($('authSubmit')) $('authSubmit').textContent = mode === 'login' ? 'Sign in' : 'Create student account';
 }
-document.querySelectorAll('[data-auth]').forEach(b=>b.addEventListener('click',()=>setAuthMode(b.dataset.auth)));
-if($('authForm')) $('authForm').addEventListener('submit',async e=>{
-  e.preventDefault(); setMessage('Please wait…');
-  try {
-    const email=$('authEmail').value.trim().toLowerCase(), password=$('authPassword').value;
-    if(authMode==='signup') {
-      const fullName=$('authName').value.trim();
-      if(!fullName) throw new Error('Enter your full name.');
-      const {data:allowed,error:lookupError}=await sb.from('students').select('id,email,user_id,full_name').ilike('email',email).maybeSingle();
-      if(lookupError) throw lookupError;
-      if(!allowed) throw new Error('This email is not in the approved student list. Contact the administrator.');
-      if(allowed.user_id) throw new Error('An account is already linked to this student record. Please sign in.');
-      const {data,error}=await sb.auth.signUp({email,password,options:{data:{full_name:fullName}}});
-      if(error) throw error;
-      if(data.user && data.session) {
-        const {error:linkError}=await sb.from('students').update({user_id:data.user.id}).eq('id',allowed.id);
-        if(linkError) console.warn('Student account created; student linking needs admin/RLS permission:',linkError);
-        setMessage('Account created. Signing you in…'); await boot();
-      } else setMessage('Account created. Confirm your email if confirmation is enabled, then sign in.');
-    } else {
-      const {error}=await sb.auth.signInWithPassword({email,password}); if(error) throw error;
-      await boot();
-    }
-  } catch(error) { setMessage(error.message || 'Authentication failed.'); }
+document.querySelectorAll('[data-auth]').forEach(b => b.addEventListener('click', () => setAuthMode(b.dataset.auth)));
+if ($('authForm')) $('authForm').addEventListener('submit', async e => {
+    e.preventDefault(); setMessage('Please wait…');
+    try {
+        const email = $('authEmail').value.trim().toLowerCase(), password = $('authPassword').value;
+        if (authMode === 'signup') {
+            const fullName = $('authName').value.trim();
+            if (!fullName) throw new Error('Enter your full name.');
+            const { data: allowed, error: lookupError } = await sb.from('students').select('id,email,user_id,full_name').ilike('email', email).maybeSingle();
+            if (lookupError) throw lookupError;
+            if (!allowed) throw new Error('This email is not in the approved student list. Contact the administrator.');
+            if (allowed.user_id) throw new Error('An account is already linked to this student record. Please sign in.');
+            const { data, error } = await sb.auth.signUp({ email, password, options: { data: { full_name: fullName } } });
+            if (error) throw error;
+            if (data.user && data.session) {
+                const { error: linkError } = await sb.from('students').update({ user_id: data.user.id }).eq('id', allowed.id);
+                if (linkError) console.warn('Student account created; student linking needs admin/RLS permission:', linkError);
+                setMessage('Account created. Signing you in…'); await boot();
+            } else setMessage('Account created. Confirm your email if confirmation is enabled, then sign in.');
+        } else {
+            const { error } = await sb.auth.signInWithPassword({ email, password }); if (error) throw error;
+            await boot();
+        }
+    } catch (error) { setMessage(error.message || 'Authentication failed.'); }
 });
-if($('logoutBtn')) $('logoutBtn').addEventListener('click',async()=>{await sb.auth.signOut(); location.reload();});
+if ($('logoutBtn')) $('logoutBtn').addEventListener('click', async () => { await sb.auth.signOut(); location.reload(); });
 
 /* Navigation */
 async function showPage(name) {
-  document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));
-  $('page-'+name)?.classList.remove('hidden');
-  document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.page===name));
-  if($('pageTitle')) $('pageTitle').textContent=name.charAt(0).toUpperCase()+name.slice(1);
-  if(['assignments','resources','batches','students','attendance','exams'].includes(name)) await loadBatches();
-  await loadPage(name);
+    document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+    $('page-' + name)?.classList.remove('hidden');
+    document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.page === name));
+    if ($('pageTitle')) $('pageTitle').textContent = name.charAt(0).toUpperCase() + name.slice(1);
+    if (['assignments', 'resources', 'batches', 'students', 'attendance', 'exams'].includes(name)) await loadBatches();
+    await loadPage(name);
 }
-document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
-document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.goto)));
+document.querySelectorAll('.nav-item').forEach(b => b.addEventListener('click', () => showPage(b.dataset.page)));
+document.querySelectorAll('[data-goto]').forEach(b => b.addEventListener('click', () => showPage(b.dataset.goto)));
 
 async function boot() {
-  const {data:{user:u},error}=await sb.auth.getUser();
-  if(error) throw error;
-  if(!u) return;
-  user=u;
-  const {data:p,error:pe}=await sb.from('profiles').select('*').eq('id',u.id).single();
-  if(pe) throw pe; profile=p;
-  const {data:s,error:se}=await sb.from('students').select('*,batches(name,academic_year)').eq('user_id',u.id).maybeSingle();
-  if(se) throw se; student=s;
-  $('authView')?.classList.add('hidden'); $('appView')?.classList.remove('hidden');
-  if($('sideName')) $('sideName').textContent=profile.full_name||u.email;
-  if($('welcomeName')) $('welcomeName').textContent=(profile.full_name||'there').split(' ')[0];
-  if($('sideRole')) $('sideRole').textContent=isAdmin()?'Administrator':isTrainer()?'Trainer':'Student';
-  if($('topRole')) $('topRole').textContent=isAdmin()?'Admin Portal':isTrainer()?'Trainer Portal':'Student Portal';
-  if($('avatar')) $('avatar').textContent=(profile.full_name||'C')[0].toUpperCase();
-  if($('myProfile')) $('myProfile').innerHTML=[['Name',profile.full_name],['Email',u.email],['Role',profile.role],['Student ID',student?.student_code||'Not linked'],['Batch',student?.batches?.name||'Not assigned']].map(([a,b])=>`<div><small>${safe(a)}</small><b>${safe(b||'—')}</b></div>`).join('');
-  document.querySelectorAll('.admin-only').forEach(el=>el.classList.toggle('hidden',!isAdmin()));
-  document.querySelectorAll('.staff-only').forEach(el=>el.classList.toggle('hidden',!isStaff()));
-  document.querySelectorAll('.trainer-hide').forEach(el=>el.classList.toggle('hidden',isTrainer()));
-  document.querySelectorAll('.student-only').forEach(el=>el.classList.toggle('hidden',isStaff()));
-  document.querySelectorAll('.trainer-only').forEach(el=>el.classList.toggle('hidden',!isTrainer()));
-  if($('attendanceDate')) $('attendanceDate').value=today();
-  if($('historyDate')) $('historyDate').value=today();
-  await loadBatches();
-  try { await refreshStats(); } catch(e) { console.warn(e); }
-  await showPage('overview');
+    const { data: { user: u }, error } = await sb.auth.getUser();
+    if (error) throw error;
+    if (!u) return;
+    user = u;
+    const { data: p, error: pe } = await sb.from('profiles').select('*').eq('id', u.id).single();
+    if (pe) throw pe; profile = p;
+    const { data: s, error: se } = await sb.from('students').select('*,batches(name,academic_year)').eq('user_id', u.id).maybeSingle();
+    if (se) throw se; student = s;
+    $('authView')?.classList.add('hidden'); $('appView')?.classList.remove('hidden');
+    if ($('sideName')) $('sideName').textContent = profile.full_name || u.email;
+    if ($('welcomeName')) $('welcomeName').textContent = (profile.full_name || 'there').split(' ')[0];
+    if ($('sideRole')) $('sideRole').textContent = isAdmin() ? 'Administrator' : isTrainer() ? 'Trainer' : 'Student';
+    if ($('topRole')) $('topRole').textContent = isAdmin() ? 'Admin Portal' : isTrainer() ? 'Trainer Portal' : 'Student Portal';
+    if ($('avatar')) $('avatar').textContent = (profile.full_name || 'C')[0].toUpperCase();
+    if ($('myProfile')) $('myProfile').innerHTML = [['Name', profile.full_name], ['Email', u.email], ['Role', profile.role], ['Student ID', student?.student_code || 'Not linked'], ['Batch', student?.batches?.name || 'Not assigned']].map(([a, b]) => `<div><small>${safe(a)}</small><b>${safe(b || '—')}</b></div>`).join('');
+    document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('hidden', !isAdmin()));
+    document.querySelectorAll('.staff-only').forEach(el => el.classList.toggle('hidden', !isStaff()));
+    document.querySelectorAll('.trainer-hide').forEach(el => el.classList.toggle('hidden', isTrainer()));
+    document.querySelectorAll('.student-only').forEach(el => el.classList.toggle('hidden', isStaff()));
+    document.querySelectorAll('.trainer-only').forEach(el => el.classList.toggle('hidden', !isTrainer()));
+    if ($('attendanceDate')) $('attendanceDate').value = today();
+    if ($('historyDate')) $('historyDate').value = today();
+    await loadBatches();
+    try { await refreshStats(); } catch (e) { console.warn(e); }
+    await showPage('overview');
 }
 
-/* Batches and statistics */
-async function loadBatches() {
-  const ids=['studentBatch','attendanceBatch','examBatch','importBatch','assignmentBatch','resourceBatch','historyBatch','exportBatchSelect'];
-  ids.forEach(id=>{if($(id)){const old=$(id).value;$(id).dataset.previousValue=old;$(id).innerHTML='<option value="">Loading batches…</option>';$(id).disabled=true;}});
-  if(!user || !isStaff()) return;
-  const {data,error}=await sb.from('batches').select('id,name,academic_year').order('name',{ascending:true});
-  if(error) {
-    ids.forEach(id=>{if($(id)){ $(id).innerHTML='<option value="">Unable to load batches</option>'; $(id).disabled=false; }});
-    console.error('Batch dropdown query failed:',error); toast('Batch loading failed: '+error.message); return;
-  }
-  if(!data?.length) { ids.forEach(id=>{if($(id)){ $(id).innerHTML='<option value="">No batches found</option>'; $(id).disabled=false; }}); return; }
-  ids.forEach(id=>{
-    const el=$(id); if(!el) return;
-    const old=el.dataset.previousValue||''; el.innerHTML='';
-    const first=document.createElement('option'); first.value=''; first.textContent='-- Select Batch --'; el.appendChild(first);
-    data.forEach(batch=>{const op=document.createElement('option');op.value=batch.id;op.textContent=batch.name+(batch.academic_year?` (${batch.academic_year})`:'');el.appendChild(op);});
-    if(data.some(b=>b.id===old)) el.value=old;
-    el.disabled=false; delete el.dataset.previousValue;
-  });
+/* Batches and statistics */async function loadBatches() {
+    const ids = [
+        'studentBatch',
+        'attendanceBatch',
+        'examBatch',
+        'importBatch',
+        'assignmentBatch',
+        'resourceBatch',
+        'historyBatch',
+        'exportBatchSelect'
+    ];
+
+    // Show loading status
+    ids.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+            el.innerHTML = '<option value="">Loading batches...</option>';
+            el.disabled = true;
+        }
+    });
+
+    if (!user) {
+        console.error('User is not logged in.');
+        return;
+    }
+
+    // Fetch batches from Supabase
+    const { data, error } = await sb
+        .from('batches')
+        .select('id, name, academic_year')
+        .order('name', { ascending: true });
+
+    if (error) {
+        console.error('BATCH ERROR:', error);
+
+        ids.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.innerHTML = '<option value="">Batch loading failed</option>';
+                el.disabled = false;
+            }
+        });
+
+        toast('Cannot load batches: ' + error.message);
+        return;
+    }
+
+    if (!data || data.length === 0) {
+        ids.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.innerHTML = '<option value="">No batches found</option>';
+                el.disabled = false;
+            }
+        });
+
+        return;
+    }
+
+    // Fill every batch dropdown
+    ids.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+
+        const previousValue = el.value;
+
+        el.innerHTML = '<option value="">-- Select Batch --</option>';
+
+        data.forEach(batch => {
+            const option = document.createElement('option');
+
+            option.value = batch.id;
+            option.textContent =
+                batch.name +
+                (batch.academic_year ? ' (' + batch.academic_year + ')' : '');
+
+            el.appendChild(option);
+        });
+
+        if (data.some(batch => batch.id === previousValue)) {
+            el.value = previousValue;
+        }
+
+        el.disabled = false;
+    });
+
+    console.log('Batches loaded successfully:', data);
 }
+
 async function refreshStats() {
-  if(!isAdmin()) return;
-  for(const [table,id] of [['students','statStudents'],['batches','statBatches'],['attendance','statAttendance'],['exams','statExams']]) {
-    const {count,error}=await sb.from(table).select('*',{count:'exact',head:true});
-    if(!error && $(id)) $(id).textContent=count??0;
-  }
+    if (!isAdmin()) return;
+    for (const [table, id] of [['students', 'statStudents'], ['batches', 'statBatches'], ['attendance', 'statAttendance'], ['exams', 'statExams']]) {
+        const { count, error } = await sb.from(table).select('*', { count: 'exact', head: true });
+        if (!error && $(id)) $(id).textContent = count ?? 0;
+    }
 }
 async function loadPage(name) {
-  try {
-    if(name==='overview') await loadMySummary();
-    if(name==='batches') await renderBatches();
-    if(name==='students') await renderStudents();
-    if(name==='attendance') { if(isStaff()) { if($('attendanceList')?.innerHTML==='') $('attendanceList').innerHTML='Select a batch and load students.'; } else await renderMyAttendance(); }
-    if(name==='marks') await renderMarks();
-    if(name==='assignments') await renderAssignments();
-    if(name==='resources') await renderResources();
-    if(name==='exams') await renderExams();
-  } catch(e) { err(e); }
+    try {
+        if (name === 'overview') await loadMySummary();
+        if (name === 'batches') await renderBatches();
+        if (name === 'students') await renderStudents();
+        if (name === 'attendance') { if (isStaff()) { if ($('attendanceList')?.innerHTML === '') $('attendanceList').innerHTML = 'Select a batch and load students.'; } else await renderMyAttendance(); }
+        if (name === 'marks') await renderMarks();
+        if (name === 'assignments') await renderAssignments();
+        if (name === 'resources') await renderResources();
+        if (name === 'exams') await renderExams();
+    } catch (e) { err(e); }
 }
 async function loadMySummary() {
-  if(isStaff()||!student) return;
-  const {data,error}=await sb.from('attendance').select('status').eq('student_id',student.id);
-  if(error) throw error;
-  const rows=data||[], present=rows.filter(x=>x.status==='present').length;
-  if($('myAttendanceCount')) $('myAttendanceCount').textContent=rows.length;
-  if($('myPresentCount')) $('myPresentCount').textContent=present;
-  if($('myAttendancePercent')) $('myAttendancePercent').textContent=(rows.length?Math.round(present/rows.length*100):0)+'%';
-  const {count}=await sb.from('exam_submissions').select('*',{count:'exact',head:true}).eq('student_id',student.id);
-  if($('myResultCount')) $('myResultCount').textContent=count??0;
+    if (isStaff() || !student) return;
+    const { data, error } = await sb.from('attendance').select('status').eq('student_id', student.id);
+    if (error) throw error;
+    const rows = data || [], present = rows.filter(x => x.status === 'present').length;
+    if ($('myAttendanceCount')) $('myAttendanceCount').textContent = rows.length;
+    if ($('myPresentCount')) $('myPresentCount').textContent = present;
+    if ($('myAttendancePercent')) $('myAttendancePercent').textContent = (rows.length ? Math.round(present / rows.length * 100) : 0) + '%';
+    const { count } = await sb.from('exam_submissions').select('*', { count: 'exact', head: true }).eq('student_id', student.id);
+    if ($('myResultCount')) $('myResultCount').textContent = count ?? 0;
 }
 
 /* Batch management */
 async function renderBatches() {
-  const {data,error}=await sb.from('batches').select('id,name,academic_year,created_at,students(count)').order('created_at',{ascending:false});
-  if(error) throw error;
-  if($('batchList')) $('batchList').innerHTML=renderTable(['Batch','Academic year','Students','Created'],(data||[]).map(x=>[safe(x.name),safe(x.academic_year||'—'),x.students?.[0]?.count||0,x.created_at?new Date(x.created_at).toLocaleDateString():'—']));
+    const { data, error } = await sb.from('batches').select('id,name,academic_year,created_at,students(count)').order('created_at', { ascending: false });
+    if (error) throw error;
+    if ($('batchList')) $('batchList').innerHTML = renderTable(['Batch', 'Academic year', 'Students', 'Created'], (data || []).map(x => [safe(x.name), safe(x.academic_year || '—'), x.students?.[0]?.count || 0, x.created_at ? new Date(x.created_at).toLocaleDateString() : '—']));
 }
-if($('batchForm')) $('batchForm').addEventListener('submit',async e=>{
-  e.preventDefault(); try {const {error}=await sb.from('batches').insert({name:$('batchName').value.trim(),academic_year:$('batchYear').value.trim()||null});if(error)throw error;$('batchForm').reset();await loadBatches();await renderBatches();await refreshStats();toast('Batch created.');}catch(x){err(x);}
+if ($('batchForm')) $('batchForm').addEventListener('submit', async e => {
+    e.preventDefault(); try { const { error } = await sb.from('batches').insert({ name: $('batchName').value.trim(), academic_year: $('batchYear').value.trim() || null }); if (error) throw error; $('batchForm').reset(); await loadBatches(); await renderBatches(); await refreshStats(); toast('Batch created.'); } catch (x) { err(x); }
 });
-if($('importBatchesBtn')) $('importBatchesBtn').addEventListener('click',async()=>{
-  try {const file=$('batchCsvFile').files[0];if(!file)throw new Error('Choose a CSV file.');const text=await file.text();const lines=text.split(/\r?\n/).filter(Boolean);const heads=lines.shift().split(',').map(x=>x.trim().toLowerCase());const rows=lines.map(line=>{const vals=line.split(',');const o=Object.fromEntries(heads.map((h,i)=>[h,vals[i]?.trim()]));return {name:o.name||o.batch_name,academic_year:o.academic_year||o.year||null};}).filter(x=>x.name);if(!rows.length)throw new Error('No valid batch rows found.');const {error}=await sb.from('batches').insert(rows);if(error)throw error;await loadBatches();await renderBatches();toast(`${rows.length} batches imported.`);}catch(e){err(e);}
+if ($('importBatchesBtn')) $('importBatchesBtn').addEventListener('click', async () => {
+    try { const file = $('batchCsvFile').files[0]; if (!file) throw new Error('Choose a CSV file.'); const text = await file.text(); const lines = text.split(/\r?\n/).filter(Boolean); const heads = lines.shift().split(',').map(x => x.trim().toLowerCase()); const rows = lines.map(line => { const vals = line.split(','); const o = Object.fromEntries(heads.map((h, i) => [h, vals[i]?.trim()])); return { name: o.name || o.batch_name, academic_year: o.academic_year || o.year || null }; }).filter(x => x.name); if (!rows.length) throw new Error('No valid batch rows found.'); const { error } = await sb.from('batches').insert(rows); if (error) throw error; await loadBatches(); await renderBatches(); toast(`${rows.length} batches imported.`); } catch (e) { err(e); }
 });
 
 /* Student management */
 async function renderStudents() {
-  const {data,error}=await sb.from('students').select('id,student_code,full_name,email,phone,batch_id,batches(name)').order('full_name');if(error)throw error;
-  if($('studentList')) $('studentList').innerHTML=renderTable(['Student ID','Name','Email','Phone','Batch'],(data||[]).map(s=>[safe(s.student_code),safe(s.full_name),safe(s.email),safe(s.phone||'—'),safe(s.batches?.name||'—')]));
+    const { data, error } = await sb.from('students').select('id,student_code,full_name,email,phone,batch_id,batches(name)').order('full_name'); if (error) throw error;
+    if ($('studentList')) $('studentList').innerHTML = renderTable(['Student ID', 'Name', 'Email', 'Phone', 'Batch'], (data || []).map(s => [safe(s.student_code), safe(s.full_name), safe(s.email), safe(s.phone || '—'), safe(s.batches?.name || '—')]));
 }
-if($('studentForm')) $('studentForm').addEventListener('submit',async e=>{e.preventDefault();try{const row={student_code:$('studentCode').value.trim(),full_name:$('studentName').value.trim(),email:$('studentEmail').value.trim().toLowerCase(),phone:$('studentPhone').value.trim()||null,batch_id:$('studentBatch').value};const {error}=await sb.from('students').insert(row);if(error)throw error;$('studentForm').reset();await renderStudents();toast('Student record saved.');}catch(e){err(e);}});
-if($('exportStudents')) $('exportStudents').addEventListener('click',async()=>{try{const {data,error}=await sb.from('students').select('student_code,full_name,email,phone').order('full_name');if(error)throw error;csvDownload('codex-students.csv',data);}catch(e){err(e);}});
+if ($('studentForm')) $('studentForm').addEventListener('submit', async e => { e.preventDefault(); try { const row = { student_code: $('studentCode').value.trim(), full_name: $('studentName').value.trim(), email: $('studentEmail').value.trim().toLowerCase(), phone: $('studentPhone').value.trim() || null, batch_id: $('studentBatch').value }; const { error } = await sb.from('students').insert(row); if (error) throw error; $('studentForm').reset(); await renderStudents(); toast('Student record saved.'); } catch (e) { err(e); } });
+if ($('exportStudents')) $('exportStudents').addEventListener('click', async () => { try { const { data, error } = await sb.from('students').select('student_code,full_name,email,phone').order('full_name'); if (error) throw error; csvDownload('codex-students.csv', data); } catch (e) { err(e); } });
 
 
 if ($('previewExcel')) $('previewExcel').addEventListener('click', async () => {
