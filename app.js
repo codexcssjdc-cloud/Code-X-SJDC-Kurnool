@@ -1,3 +1,4 @@
+
 /* =========================================================
    CODE-X MANAGEMENT PORTAL
    Supabase JS v2
@@ -31,7 +32,6 @@ let attendanceHistoryRows = [];
 let excelRows = [];
 
 let activeAssignment = null;
-
 let examQuestions = [];
 let currentExam = null;
 let questionIndex = 0;
@@ -39,7 +39,6 @@ let answers = {};
 let timerHandle = null;
 let examDeadline = 0;
 let examSubmitting = false;
-
 let authMode = 'login';
 let initialized = false;
 
@@ -75,7 +74,6 @@ function toast(message) {
 
     el.textContent = message;
     el.classList.add('show');
-
     setTimeout(() => el.classList.remove('show'), 3200);
 }
 
@@ -85,23 +83,22 @@ function err(error) {
 }
 
 function isAdmin() {
-    return String(profile?.role || '').trim().toLowerCase() === 'admin';
+    return String(profile?.role || '').toLowerCase() === 'admin';
 }
 
 function isTrainer() {
-    return String(profile?.role || '').trim().toLowerCase() === 'trainer';
+    return String(profile?.role || '').toLowerCase() === 'trainer';
 }
 
 function isStaff() {
     return isAdmin() || isTrainer();
 }
 
-function setOptions(id, rows, labelFn, placeholder = 'Select Batch') {
+function setOptions(id, rows, labelFn, placeholder = '-- Select --') {
     const el = $(id);
     if (!el) return;
 
     const oldValue = el.value;
-
     el.innerHTML = '';
 
     const first = document.createElement('option');
@@ -116,30 +113,22 @@ function setOptions(id, rows, labelFn, placeholder = 'Select Batch') {
         el.appendChild(option);
     });
 
-    if ((rows || []).some(row => row.id === oldValue)) {
+    if ((rows || []).some(row => String(row.id) === oldValue)) {
         el.value = oldValue;
     }
-
-    el.disabled = false;
 }
 
 function renderTable(headers, rows) {
     return `
         <table>
             <thead>
-                <tr>
-                    ${headers.map(h => `<th>${safe(h)}</th>`).join('')}
-                </tr>
+                <tr>${headers.map(h => `<th>${safe(h)}</th>`).join('')}</tr>
             </thead>
             <tbody>
                 ${rows.length ? rows.map(row => `
                     <tr>${row.map(value => `<td>${value ?? ''}</td>`).join('')}</tr>
                 `).join('') : `
-                    <tr>
-                        <td colspan="${headers.length}" class="muted">
-                            No records found.
-                        </td>
-                    </tr>
+                    <tr><td colspan="${headers.length}">No records found.</td></tr>
                 `}
             </tbody>
         </table>
@@ -153,14 +142,11 @@ function csvDownload(filename, rows) {
     }
 
     const keys = Object.keys(rows[0]);
-
     const csv = [
         keys.join(','),
-        ...rows.map(row =>
-            keys.map(key =>
-                '"' + String(row[key] ?? '').replace(/"/g, '""') + '"'
-            ).join(',')
-        )
+        ...rows.map(row => keys.map(key =>
+            '"' + String(row[key] ?? '').replace(/"/g, '""') + '"'
+        ).join(','))
     ].join('\r\n');
 
     const url = URL.createObjectURL(
@@ -171,7 +157,6 @@ function csvDownload(filename, rows) {
     a.href = url;
     a.download = filename;
     a.click();
-
     URL.revokeObjectURL(url);
 }
 
@@ -181,12 +166,9 @@ async function uploadFile(file, folder) {
     const clean = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
     const path = `${folder}/${user.id}/${Date.now()}-${clean}`;
 
-    const { error } = await sb.storage
-        .from(BUCKET)
-        .upload(path, file);
+    const { error } = await sb.storage.from(BUCKET).upload(path, file);
 
     if (error) throw error;
-
     return path;
 }
 
@@ -212,10 +194,7 @@ function setAuthMode(mode) {
     });
 
     if ($('authName')) {
-        $('authName').parentElement.classList.toggle(
-            'hidden',
-            mode === 'login'
-        );
+        $('authName').parentElement.classList.toggle('hidden', mode === 'login');
     }
 
     if ($('authSubmit')) {
@@ -225,21 +204,16 @@ function setAuthMode(mode) {
 }
 
 function setMessage(message) {
-    if ($('authMessage')) {
-        $('authMessage').textContent = message;
-    }
+    if ($('authMessage')) $('authMessage').textContent = message;
 }
 
 document.querySelectorAll('[data-auth]').forEach(button => {
-    button.addEventListener('click', () => {
-        setAuthMode(button.dataset.auth);
-    });
+    button.addEventListener('click', () => setAuthMode(button.dataset.auth));
 });
 
 if ($('authForm')) {
     $('authForm').addEventListener('submit', async event => {
         event.preventDefault();
-
         setMessage('Please wait...');
 
         try {
@@ -248,37 +222,22 @@ if ($('authForm')) {
 
             if (authMode === 'signup') {
                 const fullName = $('authName').value.trim();
-
-                if (!fullName) {
-                    throw new Error('Enter your full name.');
-                }
+                if (!fullName) throw new Error('Enter your full name.');
 
                 const { data: allowed, error: lookupError } = await sb
                     .from('students')
-                    .select('id,email,user_id,full_name')
+                    .select('id,email,user_id')
                     .ilike('email', email)
                     .maybeSingle();
 
                 if (lookupError) throw lookupError;
-
-                if (!allowed) {
-                    throw new Error(
-                        'This email is not in the approved student list.'
-                    );
-                }
-
-                if (allowed.user_id) {
-                    throw new Error(
-                        'An account is already linked. Please sign in.'
-                    );
-                }
+                if (!allowed) throw new Error('This email is not in the approved student list.');
+                if (allowed.user_id) throw new Error('An account is already linked. Please sign in.');
 
                 const { data, error } = await sb.auth.signUp({
                     email,
                     password,
-                    options: {
-                        data: { full_name: fullName }
-                    }
+                    options: { data: { full_name: fullName } }
                 });
 
                 if (error) throw error;
@@ -290,14 +249,10 @@ if ($('authForm')) {
                         .eq('id', allowed.id);
 
                     if (linkError) throw linkError;
-
                     await boot();
                 } else {
-                    setMessage(
-                        'Account created. Confirm your email, then sign in.'
-                    );
+                    setMessage('Account created. Confirm your email, then sign in.');
                 }
-
             } else {
                 const { error } = await sb.auth.signInWithPassword({
                     email,
@@ -306,7 +261,6 @@ if ($('authForm')) {
 
                 if (error) throw error;
             }
-
         } catch (error) {
             setMessage(error.message || 'Authentication failed.');
         }
@@ -316,12 +270,7 @@ if ($('authForm')) {
 if ($('logoutBtn')) {
     $('logoutBtn').addEventListener('click', async () => {
         const { error } = await sb.auth.signOut();
-
-        if (error) {
-            err(error);
-            return;
-        }
-
+        if (error) return err(error);
         location.reload();
     });
 }
@@ -331,10 +280,7 @@ if ($('logoutBtn')) {
 ========================================================= */
 
 async function boot() {
-    const {
-        data: { user: currentUser },
-        error
-    } = await sb.auth.getUser();
+    const { data: { user: currentUser }, error } = await sb.auth.getUser();
 
     if (error) throw error;
     if (!currentUser) return;
@@ -348,7 +294,6 @@ async function boot() {
         .single();
 
     if (profileError) throw profileError;
-
     profile = p;
 
     const { data: s, error: studentError } = await sb
@@ -358,37 +303,23 @@ async function boot() {
         .maybeSingle();
 
     if (studentError) throw studentError;
-
     student = s;
 
     $('authView')?.classList.add('hidden');
     $('appView')?.classList.remove('hidden');
 
-    if ($('sideName')) {
-        $('sideName').textContent = profile.full_name || user.email;
-    }
-
-    if ($('welcomeName')) {
-        $('welcomeName').textContent =
-            (profile.full_name || 'there').split(' ')[0];
-    }
+    if ($('sideName')) $('sideName').textContent = profile.full_name || user.email;
+    if ($('welcomeName')) $('welcomeName').textContent = (profile.full_name || 'there').split(' ')[0];
 
     if ($('sideRole')) {
-        $('sideRole').textContent =
-            isAdmin() ? 'Administrator' :
-            isTrainer() ? 'Trainer' : 'Student';
+        $('sideRole').textContent = isAdmin() ? 'Administrator' : isTrainer() ? 'Trainer' : 'Student';
     }
 
     if ($('topRole')) {
-        $('topRole').textContent =
-            isAdmin() ? 'Admin Portal' :
-            isTrainer() ? 'Trainer Portal' : 'Student Portal';
+        $('topRole').textContent = isAdmin() ? 'Admin Portal' : isTrainer() ? 'Trainer Portal' : 'Student Portal';
     }
 
-    if ($('avatar')) {
-        $('avatar').textContent =
-            (profile.full_name || 'C')[0].toUpperCase();
-    }
+    if ($('avatar')) $('avatar').textContent = (profile.full_name || 'C')[0].toUpperCase();
 
     if ($('myProfile')) {
         $('myProfile').innerHTML = [
@@ -398,32 +329,15 @@ async function boot() {
             ['Student ID', student?.student_code || 'Not linked'],
             ['Batch', student?.batches?.name || 'Not assigned']
         ].map(([label, value]) => `
-            <div>
-                <small>${safe(label)}</small>
-                <b>${safe(value || '—')}</b>
-            </div>
+            <div><small>${safe(label)}</small><b>${safe(value || '—')}</b></div>
         `).join('');
     }
 
-    document.querySelectorAll('.admin-only').forEach(el => {
-        el.classList.toggle('hidden', !isAdmin());
-    });
-
-    document.querySelectorAll('.staff-only').forEach(el => {
-        el.classList.toggle('hidden', !isStaff());
-    });
-
-    document.querySelectorAll('.trainer-hide').forEach(el => {
-        el.classList.toggle('hidden', isTrainer());
-    });
-
-    document.querySelectorAll('.student-only').forEach(el => {
-        el.classList.toggle('hidden', isStaff());
-    });
-
-    document.querySelectorAll('.trainer-only').forEach(el => {
-        el.classList.toggle('hidden', !isTrainer());
-    });
+    document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('hidden', !isAdmin()));
+    document.querySelectorAll('.staff-only').forEach(el => el.classList.toggle('hidden', !isStaff()));
+    document.querySelectorAll('.trainer-hide').forEach(el => el.classList.toggle('hidden', isTrainer()));
+    document.querySelectorAll('.student-only').forEach(el => el.classList.toggle('hidden', isStaff()));
+    document.querySelectorAll('.trainer-only').forEach(el => el.classList.toggle('hidden', !isTrainer()));
 
     if ($('attendanceDate')) $('attendanceDate').value = today();
     if ($('historyDate')) $('historyDate').value = today();
@@ -444,10 +358,7 @@ async function boot() {
 ========================================================= */
 
 async function showPage(name) {
-    document.querySelectorAll('.page').forEach(page => {
-        page.classList.add('hidden');
-    });
-
+    document.querySelectorAll('.page').forEach(page => page.classList.add('hidden'));
     $('page-' + name)?.classList.remove('hidden');
 
     document.querySelectorAll('.nav-item').forEach(button => {
@@ -455,18 +366,10 @@ async function showPage(name) {
     });
 
     if ($('pageTitle')) {
-        $('pageTitle').textContent =
-            name.charAt(0).toUpperCase() + name.slice(1);
+        $('pageTitle').textContent = name.charAt(0).toUpperCase() + name.slice(1);
     }
 
-    if ([
-        'assignments',
-        'resources',
-        'batches',
-        'students',
-        'attendance',
-        'exams'
-    ].includes(name)) {
+    if (['assignments', 'resources', 'batches', 'students', 'attendance', 'exams'].includes(name)) {
         await loadBatches();
     }
 
@@ -474,15 +377,11 @@ async function showPage(name) {
 }
 
 document.querySelectorAll('.nav-item').forEach(button => {
-    button.addEventListener('click', () => {
-        showPage(button.dataset.page).catch(err);
-    });
+    button.addEventListener('click', () => showPage(button.dataset.page).catch(err));
 });
 
 document.querySelectorAll('[data-goto]').forEach(button => {
-    button.addEventListener('click', () => {
-        showPage(button.dataset.goto).catch(err);
-    });
+    button.addEventListener('click', () => showPage(button.dataset.goto).catch(err));
 });
 
 /* =========================================================
@@ -490,17 +389,6 @@ document.querySelectorAll('[data-goto]').forEach(button => {
 ========================================================= */
 
 async function loadBatches() {
-    const ids = [
-        'studentBatch',
-        'attendanceBatch',
-        'examBatch',
-        'importBatch',
-        'assignmentBatch',
-        'resourceBatch',
-        'historyBatch',
-        'exportBatchSelect'
-    ];
-
     if (!user) return;
 
     const { data, error } = await sb
@@ -514,18 +402,18 @@ async function loadBatches() {
         return;
     }
 
-    ids.forEach(id => {
-        const el = $(id);
-        if (!el) return;
+    const ids = [
+        'studentBatch', 'attendanceBatch', 'examBatch',
+        'importBatch', 'assignmentBatch', 'resourceBatch',
+        'historyBatch', 'exportBatchSelect'
+    ];
 
-        setOptions(
-            id,
-            data || [],
-            batch => batch.name +
-                (batch.academic_year ? ` (${batch.academic_year})` : ''),
-            '-- Select Batch --'
-        );
-    });
+    ids.forEach(id => setOptions(
+        id,
+        data || [],
+        b => b.name + (b.academic_year ? ` (${b.academic_year})` : ''),
+        '-- Select Batch --'
+    ));
 }
 
 async function renderBatches() {
@@ -543,9 +431,7 @@ async function renderBatches() {
                 safe(row.name),
                 safe(row.academic_year || '—'),
                 row.students?.[0]?.count || 0,
-                row.created_at
-                    ? new Date(row.created_at).toLocaleDateString()
-                    : '—'
+                row.created_at ? new Date(row.created_at).toLocaleDateString() : '—'
             ])
         );
     }
@@ -556,9 +442,7 @@ if ($('batchForm')) {
         event.preventDefault();
 
         try {
-            if (!isAdmin()) {
-                throw new Error('Only Admin can create batches.');
-            }
+            if (!isAdmin()) throw new Error('Only Admin can create batches.');
 
             const { error } = await sb.from('batches').insert({
                 name: $('batchName').value.trim(),
@@ -568,13 +452,10 @@ if ($('batchForm')) {
             if (error) throw error;
 
             $('batchForm').reset();
-
             await loadBatches();
             await renderBatches();
             await refreshStats();
-
             toast('Batch created.');
-
         } catch (error) {
             err(error);
         }
@@ -584,51 +465,31 @@ if ($('batchForm')) {
 if ($('importBatchesBtn')) {
     $('importBatchesBtn').addEventListener('click', async () => {
         try {
-            if (!isAdmin()) {
-                throw new Error('Only Admin can import batches.');
-            }
+            if (!isAdmin()) throw new Error('Only Admin can import batches.');
 
-            const file = $('batchCsvFile').files[0];
-
+            const file = $('batchCsvFile')?.files[0];
             if (!file) throw new Error('Choose a CSV file.');
 
-            const lines = (await file.text())
-                .split(/\r?\n/)
-                .filter(Boolean);
-
-            const headers = lines.shift()
-                .split(',')
-                .map(x => x.trim().toLowerCase());
+            const lines = (await file.text()).split(/\r?\n/).filter(Boolean);
+            const headers = lines.shift().split(',').map(x => x.trim().toLowerCase());
 
             const rows = lines.map(line => {
                 const values = line.split(',');
-
-                const obj = Object.fromEntries(
-                    headers.map((header, index) => [
-                        header,
-                        values[index]?.trim()
-                    ])
-                );
-
+                const obj = Object.fromEntries(headers.map((h, i) => [h, values[i]?.trim()]));
                 return {
                     name: obj.name || obj.batch_name,
                     academic_year: obj.academic_year || obj.year || null
                 };
             }).filter(row => row.name);
 
-            if (!rows.length) {
-                throw new Error('No valid batch rows found.');
-            }
+            if (!rows.length) throw new Error('No valid batch rows found.');
 
             const { error } = await sb.from('batches').insert(rows);
-
             if (error) throw error;
 
             await loadBatches();
             await renderBatches();
-
             toast(`${rows.length} batches imported.`);
-
         } catch (error) {
             err(error);
         }
@@ -651,10 +512,8 @@ async function renderStudents() {
         $('studentList').innerHTML = renderTable(
             ['Student ID', 'Name', 'Email', 'Phone', 'Batch'],
             (data || []).map(row => [
-                safe(row.student_code),
-                safe(row.full_name),
-                safe(row.email),
-                safe(row.phone || '—'),
+                safe(row.student_code), safe(row.full_name),
+                safe(row.email), safe(row.phone || '—'),
                 safe(row.batches?.name || '—')
             ])
         );
@@ -666,9 +525,7 @@ if ($('studentForm')) {
         event.preventDefault();
 
         try {
-            if (!isAdmin()) {
-                throw new Error('Only Admin can add student records.');
-            }
+            if (!isAdmin()) throw new Error('Only Admin can add student records.');
 
             const row = {
                 student_code: $('studentCode').value.trim(),
@@ -679,15 +536,11 @@ if ($('studentForm')) {
             };
 
             const { error } = await sb.from('students').insert(row);
-
             if (error) throw error;
 
             $('studentForm').reset();
-
             await renderStudents();
-
             toast('Student record saved.');
-
         } catch (error) {
             err(error);
         }
@@ -701,35 +554,23 @@ if ($('studentForm')) {
 if ($('previewExcel')) {
     $('previewExcel').addEventListener('click', async () => {
         try {
-            const file = $('studentExcel').files[0];
-
+            const file = $('studentExcel')?.files[0];
             if (!file) throw new Error('Choose an Excel file.');
             if (!window.XLSX) throw new Error('Excel library did not load.');
 
-            const workbook = XLSX.read(
-                await file.arrayBuffer(),
-                { type: 'array' }
-            );
-
+            const workbook = XLSX.read(await file.arrayBuffer(), { type: 'array' });
             const sheet = workbook.Sheets[workbook.SheetNames[0]];
-
             excelRows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
 
-            if (!excelRows.length) {
-                throw new Error('The Excel sheet is empty.');
-            }
+            if (!excelRows.length) throw new Error('The Excel sheet is empty.');
 
             $('excelPreview').innerHTML = renderTable(
                 Object.keys(excelRows[0]),
-                excelRows.slice(0, 10).map(row =>
-                    Object.values(row).map(safe)
-                )
+                excelRows.slice(0, 10).map(row => Object.values(row).map(safe))
             );
 
             $('importExcel').disabled = false;
-
             toast(`${excelRows.length} rows ready to import.`);
-
         } catch (error) {
             err(error);
         }
@@ -739,57 +580,32 @@ if ($('previewExcel')) {
 if ($('importExcel')) {
     $('importExcel').addEventListener('click', async () => {
         try {
-            if (!isAdmin()) {
-                throw new Error('Only Admin can import students.');
-            }
+            if (!isAdmin()) throw new Error('Only Admin can import students.');
 
             const batchId = $('importBatch').value;
-
             if (!batchId) throw new Error('Select a batch.');
             if (!excelRows.length) throw new Error('Preview Excel first.');
 
             const rows = excelRows.map(row => ({
-                student_code: String(
-                    row.student_code || row.StudentID || row['Student ID'] || ''
-                ).trim(),
-
-                full_name: String(
-                    row.full_name || row.name || row.Name || ''
-                ).trim(),
-
-                email: String(
-                    row.email || row.Email || ''
-                ).trim().toLowerCase(),
-
-                phone: String(
-                    row.phone || row.Phone || ''
-                ).trim() || null,
-
+                student_code: String(row.student_code || row.StudentID || row['Student ID'] || '').trim(),
+                full_name: String(row.full_name || row.name || row.Name || '').trim(),
+                email: String(row.email || row.Email || '').trim().toLowerCase(),
+                phone: String(row.phone || row.Phone || '').trim() || null,
                 batch_id: batchId
-            })).filter(row =>
-                row.student_code && row.full_name && row.email
-            );
+            })).filter(row => row.student_code && row.full_name && row.email);
 
-            if (!rows.length) {
-                throw new Error(
-                    'Required columns: student_code, full_name, email.'
-                );
-            }
+            if (!rows.length) throw new Error('Required columns: student_code, full_name, email.');
 
             const { error } = await sb.from('students').insert(rows);
-
             if (error) throw error;
 
             excelRows = [];
-
             $('studentExcel').value = '';
             $('importExcel').disabled = true;
             $('excelPreview').innerHTML = '';
 
             await renderStudents();
-
             toast(`${rows.length} students imported.`);
-
         } catch (error) {
             err(error);
         }
@@ -800,7 +616,6 @@ if ($('exportSelectedBatch')) {
     $('exportSelectedBatch').addEventListener('click', async () => {
         try {
             const id = $('exportBatchSelect').value;
-
             if (!id) throw new Error('Select a batch.');
 
             const { data, error } = await sb
@@ -810,9 +625,7 @@ if ($('exportSelectedBatch')) {
                 .order('full_name');
 
             if (error) throw error;
-
             csvDownload('codex-batch-students.csv', data);
-
         } catch (error) {
             err(error);
         }
@@ -820,22 +633,17 @@ if ($('exportSelectedBatch')) {
 }
 
 /* =========================================================
-   ATTENDANCE MANAGEMENT
+   ATTENDANCE
 ========================================================= */
 
 if ($('loadAttendance')) {
     $('loadAttendance').addEventListener('click', async () => {
         try {
-            if (!isStaff()) {
-                throw new Error('Only Admin and Trainer can mark attendance.');
-            }
+            if (!isStaff()) throw new Error('Only Admin and Trainer can mark attendance.');
 
             const batchId = $('attendanceBatch').value;
             const date = $('attendanceDate').value;
-
-            if (!batchId || !date) {
-                throw new Error('Select a batch and date.');
-            }
+            if (!batchId || !date) throw new Error('Select a batch and date.');
 
             const { data: students, error } = await sb
                 .from('students')
@@ -853,23 +661,14 @@ if ($('loadAttendance')) {
             if (attendanceError) throw attendanceError;
 
             const statusMap = Object.fromEntries(
-                (existing || []).map(row => [
-                    row.student_id,
-                    row.status
-                ])
+                (existing || []).map(row => [row.student_id, row.status])
             );
 
             attendanceRows = students || [];
 
             $('attendanceList').innerHTML = `
                 <table>
-                    <thead>
-                        <tr>
-                            <th>Student</th>
-                            <th>Student ID</th>
-                            <th>Status</th>
-                        </tr>
-                    </thead>
+                    <thead><tr><th>Student</th><th>Student ID</th><th>Status</th></tr></thead>
                     <tbody>
                         ${attendanceRows.map(row => `
                             <tr data-student="${safe(row.id)}">
@@ -877,28 +676,17 @@ if ($('loadAttendance')) {
                                 <td>${safe(row.student_code)}</td>
                                 <td>
                                     <select class="att-status">
-                                        <option value="present"
-                                            ${statusMap[row.id] === 'present' ? 'selected' : ''}>
-                                            Present
-                                        </option>
-                                        <option value="absent"
-                                            ${statusMap[row.id] === 'absent' ? 'selected' : ''}>
-                                            Absent
-                                        </option>
-                                        <option value="leave"
-                                            ${statusMap[row.id] === 'leave' ? 'selected' : ''}>
-                                            Leave
-                                        </option>
+                                        <option value="present" ${statusMap[row.id] === 'present' ? 'selected' : ''}>Present</option>
+                                        <option value="absent" ${statusMap[row.id] === 'absent' ? 'selected' : ''}>Absent</option>
+                                        <option value="leave" ${statusMap[row.id] === 'leave' ? 'selected' : ''}>Leave</option>
                                     </select>
                                 </td>
                             </tr>
                         `).join('')}
                     </tbody>
-                </table>
-            `;
+                </table>`;
 
             $('saveAttendance')?.classList.remove('hidden');
-
         } catch (error) {
             err(error);
         }
@@ -908,12 +696,9 @@ if ($('loadAttendance')) {
 if ($('saveAttendance')) {
     $('saveAttendance').addEventListener('click', async () => {
         try {
-            if (!isStaff()) {
-                throw new Error('Permission denied.');
-            }
+            if (!isStaff()) throw new Error('Permission denied.');
 
             const date = $('attendanceDate').value;
-
             if (!date) throw new Error('Choose a date.');
 
             for (const row of attendanceRows) {
@@ -931,34 +716,23 @@ if ($('saveAttendance')) {
                 if (findError) throw findError;
 
                 if (found) {
-                    const { error } = await sb
-                        .from('attendance')
-                        .update({
-                            status,
-                            marked_by: user.id
-                        })
+                    const { error } = await sb.from('attendance')
+                        .update({ status, marked_by: user.id })
                         .eq('id', found.id);
-
                     if (error) throw error;
-
                 } else {
-                    const { error } = await sb
-                        .from('attendance')
-                        .insert({
-                            student_id: row.id,
-                            date,
-                            status,
-                            marked_by: user.id
-                        });
-
+                    const { error } = await sb.from('attendance').insert({
+                        student_id: row.id,
+                        date,
+                        status,
+                        marked_by: user.id
+                    });
                     if (error) throw error;
                 }
             }
 
             toast('Attendance saved.');
-
             await refreshStats();
-
         } catch (error) {
             err(error);
         }
@@ -967,8 +741,7 @@ if ($('saveAttendance')) {
 
 async function renderMyAttendance() {
     if (!student) {
-        $('myAttendance').textContent =
-            'No student record is linked to this account.';
+        if ($('myAttendance')) $('myAttendance').textContent = 'No student record is linked to this account.';
         return;
     }
 
@@ -980,13 +753,12 @@ async function renderMyAttendance() {
 
     if (error) throw error;
 
-    $('myAttendance').innerHTML = renderTable(
-        ['Date', 'Status'],
-        (data || []).map(row => [
-            safe(row.date),
-            safe(row.status)
-        ])
-    );
+    if ($('myAttendance')) {
+        $('myAttendance').innerHTML = renderTable(
+            ['Date', 'Status'],
+            (data || []).map(row => [safe(row.date), safe(row.status)])
+        );
+    }
 
     await loadMySummary();
 }
@@ -996,10 +768,7 @@ if ($('loadHistory')) {
         try {
             const batch = $('historyBatch').value;
             const date = $('historyDate').value;
-
-            if (!batch || !date) {
-                throw new Error('Select a batch and date.');
-            }
+            if (!batch || !date) throw new Error('Select a batch and date.');
 
             const { data: students, error: studentError } = await sb
                 .from('students')
@@ -1016,12 +785,7 @@ if ($('loadHistory')) {
 
             if (error) throw error;
 
-            const map = Object.fromEntries(
-                (attendance || []).map(row => [
-                    row.student_id,
-                    row.status
-                ])
-            );
+            const map = Object.fromEntries((attendance || []).map(row => [row.student_id, row.status]));
 
             attendanceHistoryRows = (students || []).map(row => ({
                 student_code: row.student_code,
@@ -1033,13 +797,10 @@ if ($('loadHistory')) {
             $('attendanceHistory').innerHTML = renderTable(
                 ['Student ID', 'Student', 'Date', 'Status'],
                 attendanceHistoryRows.map(row => [
-                    safe(row.student_code),
-                    safe(row.full_name),
-                    safe(row.date),
-                    safe(row.status)
+                    safe(row.student_code), safe(row.full_name),
+                    safe(row.date), safe(row.status)
                 ])
             );
-
         } catch (error) {
             err(error);
         }
@@ -1048,15 +809,15 @@ if ($('loadHistory')) {
 
 if ($('exportAttendanceHistory')) {
     $('exportAttendanceHistory').addEventListener('click', () => {
-        csvDownload(
-            'codex-attendance-history.csv',
-            attendanceHistoryRows
-        );
+        csvDownload('codex-attendance-history.csv', attendanceHistoryRows);
     });
 }
 
 /* =========================================================
-   ASSIGNMENT MANAGEMENT
+   ASSIGNMENTS
+   Table fields:
+   id,title,description,batch_id,due_date,
+   attachment_path,created_by,created_at,is_active
 ========================================================= */
 
 async function renderAssignments() {
@@ -1077,12 +838,11 @@ async function renderAssignments() {
         }
 
         query = query
-            .eq('status', 'active')
+            .eq('is_active', true)
             .eq('batch_id', student.batch_id);
     }
 
     const { data, error } = await query;
-
     if (error) throw error;
 
     if (!data?.length) {
@@ -1093,60 +853,31 @@ async function renderAssignments() {
     list.innerHTML = data.map(a => `
         <div class="data-card">
             <h3>${safe(a.title)}</h3>
-
             <p>${safe(a.description || '')}</p>
+            <p><strong>Batch:</strong> ${safe(a.batches?.name || '—')}</p>
+            <p><strong>Due date:</strong> ${safe(a.due_date || 'Not specified')}</p>
 
-            <p>
-                <strong>Batch:</strong>
-                ${safe(a.batches?.name || '—')}
-            </p>
-
-            <p>
-                <strong>Due date:</strong>
-                ${safe(a.due_date || 'Not specified')}
-            </p>
+            ${a.attachment_path ? `
+                <button type="button" onclick="openAssignmentFile('${a.id}')">
+                    Download Attachment
+                </button>` : ''}
 
             ${isStaff() ? `
-                <p>
-                    <strong>Status:</strong>
-                    ${a.status === 'active' ? 'Started' : 'Stopped'}
-                </p>
-
-                ${a.attachment_path ? `
-                    <button type="button"
-                        onclick="openAssignmentFile('${a.id}')">
-                        Download Attachment
-                    </button>
-                ` : ''}
-
-                <button type="button"
-                    class="primary"
-                    onclick="toggleAssignment('${a.id}','${a.status === 'active' ? 'stopped' : 'active'}')">
-                    ${a.status === 'active' ? 'Stop Assignment' : 'Start Assignment'}
+                <p><strong>Status:</strong> ${a.is_active ? 'Started' : 'Stopped'}</p>
+                <button type="button" class="primary"
+                    onclick="toggleAssignment('${a.id}',${!a.is_active})">
+                    ${a.is_active ? 'Stop Assignment' : 'Start Assignment'}
                 </button>
-
                 <button type="button"
                     onclick="viewAssignmentSubmissions('${a.id}')">
                     View Submissions
                 </button>
-
                 ${isAdmin() ? `
-                    <button type="button"
-                        class="danger"
-                        onclick="deleteAssignment('${a.id}')">
-                        Delete
-                    </button>
+                    <button type="button" class="danger"
+                        onclick="deleteAssignment('${a.id}')">Delete</button>
                 ` : ''}
             ` : `
-                ${a.attachment_path ? `
-                    <button type="button"
-                        onclick="openAssignmentFile('${a.id}')">
-                        Download Assignment
-                    </button>
-                ` : ''}
-
-                <button type="button"
-                    class="primary"
+                <button type="button" class="primary"
                     onclick="openAssignmentSubmit('${a.id}')">
                     Submit Assignment
                 </button>
@@ -1160,9 +891,7 @@ if ($('assignmentForm')) {
         event.preventDefault();
 
         try {
-            if (!isStaff()) {
-                throw new Error('Only Admin and Trainer can post assignments.');
-            }
+            if (!isStaff()) throw new Error('Only Admin and Trainer can post assignments.');
 
             const title = $('assignmentTitle').value.trim();
             const batchId = $('assignmentBatch').value;
@@ -1174,11 +903,7 @@ if ($('assignmentForm')) {
                 throw new Error('Complete all required fields.');
             }
 
-            let attachmentPath = null;
-
-            if (file) {
-                attachmentPath = await uploadFile(file, 'assignments');
-            }
+            const attachmentPath = file ? await uploadFile(file, 'assignments') : null;
 
             const { error } = await sb.from('assignments').insert({
                 title,
@@ -1187,49 +912,34 @@ if ($('assignmentForm')) {
                 description,
                 attachment_path: attachmentPath,
                 created_by: user.id,
-                status: 'stopped'
+                is_active: false
             });
 
             if (error) throw error;
 
             $('assignmentForm').reset();
-
             await loadBatches();
             await renderAssignments();
-
             toast('Assignment created. Start it when ready.');
-
         } catch (error) {
             err(error);
         }
     });
 }
 
-async function toggleAssignment(id, newStatus) {
+async function toggleAssignment(id, active) {
     try {
-        if (!isStaff()) {
-            throw new Error('Permission denied.');
-        }
-
-        if (!['active', 'stopped'].includes(newStatus)) {
-            throw new Error('Invalid assignment status.');
-        }
+        if (!isStaff()) throw new Error('Permission denied.');
 
         const { error } = await sb
             .from('assignments')
-            .update({ status: newStatus })
+            .update({ is_active: Boolean(active) })
             .eq('id', id);
 
         if (error) throw error;
 
-        toast(
-            newStatus === 'active'
-                ? 'Assignment started.'
-                : 'Assignment stopped.'
-        );
-
+        toast(active ? 'Assignment started.' : 'Assignment stopped.');
         await renderAssignments();
-
     } catch (error) {
         err(error);
     }
@@ -1237,13 +947,9 @@ async function toggleAssignment(id, newStatus) {
 
 async function deleteAssignment(id) {
     try {
-        if (!isAdmin()) {
-            throw new Error('Only Admin can delete assignments.');
-        }
+        if (!isAdmin()) throw new Error('Only Admin can delete assignments.');
 
-        if (!confirm(
-            'Delete this assignment and all its submissions?'
-        )) return;
+        if (!confirm('Delete this assignment and all its submissions?')) return;
 
         const { error: submissionError } = await sb
             .from('assignment_submissions')
@@ -1252,21 +958,12 @@ async function deleteAssignment(id) {
 
         if (submissionError) throw submissionError;
 
-        const { error } = await sb
-            .from('assignments')
-            .delete()
-            .eq('id', id);
-
+        const { error } = await sb.from('assignments').delete().eq('id', id);
         if (error) throw error;
 
         toast('Assignment deleted.');
-
+        if ($('assignmentSubmissions')) $('assignmentSubmissions').innerHTML = '';
         await renderAssignments();
-
-        if ($('assignmentSubmissions')) {
-            $('assignmentSubmissions').innerHTML = '';
-        }
-
     } catch (error) {
         err(error);
     }
@@ -1284,7 +981,6 @@ async function openAssignmentFile(id) {
         if (!data.attachment_path) throw new Error('No attachment found.');
 
         await downloadLink(data.attachment_path);
-
     } catch (error) {
         err(error);
     }
@@ -1292,15 +988,13 @@ async function openAssignmentFile(id) {
 
 async function openAssignmentSubmit(id) {
     try {
-        if (isStaff() || !student) {
-            throw new Error('Student account required.');
-        }
+        if (isStaff() || !student) throw new Error('Student account required.');
 
         const { data, error } = await sb
             .from('assignments')
             .select('*')
             .eq('id', id)
-            .eq('status', 'active')
+            .eq('is_active', true)
             .eq('batch_id', student.batch_id)
             .single();
 
@@ -1314,28 +1008,15 @@ async function openAssignmentSubmit(id) {
             .maybeSingle();
 
         if (previousError) throw previousError;
-
-        if (previous) {
-            throw new Error('You have already submitted this assignment.');
-        }
+        if (previous) throw new Error('You have already submitted this assignment.');
 
         activeAssignment = data;
-
         $('assignmentSubmitPanel')?.classList.remove('hidden');
 
-        if ($('submitAssignmentTitle')) {
-            $('submitAssignmentTitle').textContent = data.title;
-        }
+        if ($('submitAssignmentTitle')) $('submitAssignmentTitle').textContent = data.title;
+        if ($('submitAssignmentDue')) $('submitAssignmentDue').textContent = data.due_date || 'No due date';
 
-        if ($('submitAssignmentDue')) {
-            $('submitAssignmentDue').textContent =
-                data.due_date || 'No due date';
-        }
-
-        $('assignmentSubmitPanel')?.scrollIntoView({
-            behavior: 'smooth'
-        });
-
+        $('assignmentSubmitPanel')?.scrollIntoView({ behavior: 'smooth' });
     } catch (error) {
         err(error);
     }
@@ -1346,59 +1027,43 @@ if ($('assignmentSubmissionForm')) {
         event.preventDefault();
 
         try {
-            if (!activeAssignment || !student) {
-                throw new Error('Select an assignment first.');
-            }
+            if (!activeAssignment || !student) throw new Error('Select an assignment first.');
 
             const answer = $('assignmentAnswer').value.trim();
             const file = $('submissionFile')?.files[0];
 
-            if (!answer && !file) {
-                throw new Error('Enter an answer or attach a file.');
-            }
+            if (!answer && !file) throw new Error('Enter an answer or attach a file.');
 
             const { data: assignment, error: checkError } = await sb
                 .from('assignments')
-                .select('id,status,batch_id')
+                .select('id,is_active,batch_id')
                 .eq('id', activeAssignment.id)
                 .single();
 
             if (checkError) throw checkError;
 
-            if (
-                assignment.status !== 'active' ||
-                assignment.batch_id !== student.batch_id
-            ) {
+            if (!assignment.is_active || assignment.batch_id !== student.batch_id) {
                 throw new Error('This assignment is no longer available.');
             }
 
-            let attachmentPath = null;
+            const attachmentPath = file ? await uploadFile(file, 'submissions') : null;
 
-            if (file) {
-                attachmentPath = await uploadFile(file, 'submissions');
-            }
-
-            const { error } = await sb
-                .from('assignment_submissions')
-                .insert({
-                    assignment_id: activeAssignment.id,
-                    student_id: student.id,
-                    answer,
-                    attachment_path: attachmentPath,
-                    submitted_at: new Date().toISOString()
-                });
+            const { error } = await sb.from('assignment_submissions').insert({
+                assignment_id: activeAssignment.id,
+                student_id: student.id,
+                answer,
+                attachment_path: attachmentPath,
+                submitted_at: new Date().toISOString()
+            });
 
             if (error) throw error;
 
             $('assignmentSubmissionForm').reset();
             $('assignmentSubmitPanel')?.classList.add('hidden');
-
             activeAssignment = null;
 
             toast('Assignment submitted successfully.');
-
             await renderAssignments();
-
         } catch (error) {
             err(error);
         }
@@ -1424,13 +1089,7 @@ async function viewAssignmentSubmissions(id) {
 
         const { data, error } = await sb
             .from('assignment_submissions')
-            .select(`
-                id,
-                answer,
-                attachment_path,
-                submitted_at,
-                students(full_name,student_code,email)
-            `)
+            .select('id,answer,attachment_path,submitted_at,students(full_name,student_code,email)')
             .eq('assignment_id', id)
             .order('submitted_at', { ascending: false });
 
@@ -1444,13 +1103,7 @@ async function viewAssignmentSubmissions(id) {
         container.innerHTML = `
             <table>
                 <thead>
-                    <tr>
-                        <th>Student</th>
-                        <th>Student ID</th>
-                        <th>Answer</th>
-                        <th>Submitted</th>
-                        <th>File</th>
-                    </tr>
+                    <tr><th>Student</th><th>Student ID</th><th>Answer</th><th>Submitted</th><th>File</th></tr>
                 </thead>
                 <tbody>
                     ${data.map(row => `
@@ -1458,27 +1111,16 @@ async function viewAssignmentSubmissions(id) {
                             <td>${safe(row.students?.full_name || '—')}</td>
                             <td>${safe(row.students?.student_code || '—')}</td>
                             <td>${safe(row.answer || '—')}</td>
-                            <td>
-                                ${row.submitted_at
-                                    ? new Date(row.submitted_at).toLocaleString()
-                                    : '—'}
-                            </td>
-                            <td>
-                                ${row.attachment_path ? `
-                                    <button type="button"
-                                        onclick="openSubmissionFile('${row.id}')">
-                                        Download
-                                    </button>
-                                ` : '—'}
-                            </td>
+                            <td>${row.submitted_at ? new Date(row.submitted_at).toLocaleString() : '—'}</td>
+                            <td>${row.attachment_path ? `
+                                <button type="button" onclick="openSubmissionFile('${row.id}')">Download</button>
+                            ` : '—'}</td>
                         </tr>
                     `).join('')}
                 </tbody>
-            </table>
-        `;
+            </table>`;
 
         container.scrollIntoView({ behavior: 'smooth' });
-
     } catch (error) {
         err(error);
     }
@@ -1498,16 +1140,13 @@ async function openSubmissionFile(id) {
         if (!data.attachment_path) throw new Error('No file attached.');
 
         await downloadLink(data.attachment_path);
-
     } catch (error) {
         err(error);
     }
 }
 
 if ($('refreshAssignments')) {
-    $('refreshAssignments').addEventListener('click', () => {
-        renderAssignments().catch(err);
-    });
+    $('refreshAssignments').addEventListener('click', () => renderAssignments().catch(err));
 }
 
 /* =========================================================
@@ -1535,13 +1174,9 @@ async function renderResources() {
     }
 
     const filter = $('resourceFilter')?.value;
-
-    if (filter && filter !== 'all') {
-        query = query.eq('resource_type', filter);
-    }
+    if (filter && filter !== 'all') query = query.eq('resource_type', filter);
 
     const { data, error } = await query;
-
     if (error) throw error;
 
     if (!data?.length) {
@@ -1555,18 +1190,9 @@ async function renderResources() {
             <p>${safe(row.description || '')}</p>
             <p><strong>Type:</strong> ${safe(row.resource_type)}</p>
             <p><strong>Batch:</strong> ${safe(row.batches?.name || '—')}</p>
-
-            <button type="button"
-                onclick="openResource('${row.id}')">
-                Open / Download
-            </button>
-
+            <button type="button" onclick="openResource('${row.id}')">Open / Download</button>
             ${isAdmin() ? `
-                <button type="button"
-                    class="danger"
-                    onclick="deleteResource('${row.id}')">
-                    Delete
-                </button>
+                <button type="button" class="danger" onclick="deleteResource('${row.id}')">Delete</button>
             ` : ''}
         </div>
     `).join('');
@@ -1577,9 +1203,7 @@ if ($('resourceForm')) {
         event.preventDefault();
 
         try {
-            if (!isStaff()) {
-                throw new Error('Only Admin and Trainer can upload resources.');
-            }
+            if (!isStaff()) throw new Error('Only Admin and Trainer can upload resources.');
 
             const title = $('resourceTitle').value.trim();
             const description = $('resourceDescription')?.value.trim() || '';
@@ -1605,11 +1229,8 @@ if ($('resourceForm')) {
             if (error) throw error;
 
             $('resourceForm').reset();
-
             await renderResources();
-
             toast('Resource uploaded.');
-
         } catch (error) {
             err(error);
         }
@@ -1628,7 +1249,6 @@ async function openResource(id) {
         if (!data.file_path) throw new Error('File not found.');
 
         await downloadLink(data.file_path);
-
     } catch (error) {
         err(error);
     }
@@ -1636,10 +1256,7 @@ async function openResource(id) {
 
 async function deleteResource(id) {
     try {
-        if (!isAdmin()) {
-            throw new Error('Only Admin can delete resources.');
-        }
-
+        if (!isAdmin()) throw new Error('Only Admin can delete resources.');
         if (!confirm('Delete this resource?')) return;
 
         const { error } = await sb
@@ -1650,18 +1267,14 @@ async function deleteResource(id) {
         if (error) throw error;
 
         toast('Resource deleted.');
-
         await renderResources();
-
     } catch (error) {
         err(error);
     }
 }
 
 if ($('resourceFilter')) {
-    $('resourceFilter').addEventListener('change', () => {
-        renderResources().catch(err);
-    });
+    $('resourceFilter').addEventListener('change', () => renderResources().catch(err));
 }
 
 /* =========================================================
@@ -1691,7 +1304,6 @@ async function renderExams() {
     }
 
     const { data, error } = await query;
-
     if (error) throw error;
 
     if (!data?.length) {
@@ -1708,26 +1320,15 @@ async function renderExams() {
 
             ${isStaff() ? `
                 <p>Status: ${exam.is_published ? 'Started' : 'Stopped'}</p>
-
-                <button type="button"
-                    class="primary"
+                <button type="button" class="primary"
                     onclick="toggleExam('${exam.id}',${!exam.is_published})">
                     ${exam.is_published ? 'Stop Exam' : 'Start Exam'}
                 </button>
-
                 ${isAdmin() ? `
-                    <button type="button"
-                        class="danger"
-                        onclick="deleteExam('${exam.id}')">
-                        Delete
-                    </button>
+                    <button type="button" class="danger" onclick="deleteExam('${exam.id}')">Delete</button>
                 ` : ''}
             ` : `
-                <button type="button"
-                    class="primary"
-                    onclick="startExam('${exam.id}')">
-                    Start Exam
-                </button>
+                <button type="button" class="primary" onclick="startExam('${exam.id}')">Start Exam</button>
             `}
         </div>
     `).join('');
@@ -1735,7 +1336,6 @@ async function renderExams() {
 
 async function createExam(event) {
     event.preventDefault();
-
     if (!isStaff()) throw new Error('Permission denied.');
 
     const title = $('examTitle').value.trim();
@@ -1744,9 +1344,7 @@ async function createExam(event) {
     const batchId = $('examBatch').value;
     const instructions = $('examInstructions').value.trim();
 
-    if (!title || !duration || !batchId) {
-        throw new Error('Complete all exam fields.');
-    }
+    if (!title || !duration || !batchId) throw new Error('Complete all exam fields.');
 
     const { error } = await sb.from('exams').insert({
         title,
@@ -1761,9 +1359,7 @@ async function createExam(event) {
     if (error) throw error;
 
     $('examForm').reset();
-
     await renderExams();
-
     toast('Exam created.');
 }
 
@@ -1779,9 +1375,7 @@ async function toggleExam(id, publish) {
         if (error) throw error;
 
         toast(publish ? 'Exam started.' : 'Exam stopped.');
-
         await renderExams();
-
     } catch (error) {
         err(error);
     }
@@ -1790,10 +1384,7 @@ async function toggleExam(id, publish) {
 async function deleteExam(id) {
     try {
         if (!isAdmin()) throw new Error('Only Admin can delete exams.');
-
-        if (!confirm('Delete this exam and all its questions and submissions?')) {
-            return;
-        }
+        if (!confirm('Delete this exam and all its questions and submissions?')) return;
 
         const { error: submissionError } = await sb
             .from('exam_submissions')
@@ -1809,17 +1400,11 @@ async function deleteExam(id) {
 
         if (questionError) throw questionError;
 
-        const { error } = await sb
-            .from('exams')
-            .delete()
-            .eq('id', id);
-
+        const { error } = await sb.from('exams').delete().eq('id', id);
         if (error) throw error;
 
         toast('Exam deleted.');
-
         await renderExams();
-
     } catch (error) {
         err(error);
     }
@@ -1831,7 +1416,6 @@ async function deleteExam(id) {
 
 async function addQuestion(event) {
     event.preventDefault();
-
     if (!isStaff()) throw new Error('Permission denied.');
 
     const examId = $('questionExam').value;
@@ -1839,12 +1423,10 @@ async function addQuestion(event) {
     const prompt = $('questionText').value.trim();
     const marks = Number($('questionMarks').value || 1);
 
-    if (!examId || !prompt) {
-        throw new Error('Select an exam and enter a question.');
-    }
+    if (!examId || !prompt) throw new Error('Select an exam and enter a question.');
 
     let options = null;
-    let correctAnswer = $('correct').value;
+    const correctAnswer = $('correct')?.value || null;
 
     if (type === 'mcq') {
         options = {
@@ -1868,27 +1450,22 @@ async function addQuestion(event) {
         type,
         prompt,
         options,
-        correct_answer: correctAnswer || null,
+        correct_answer: correctAnswer,
         marks
     });
 
     if (error) throw error;
 
     $('questionForm').reset();
-
     toast('Question added.');
 }
 
 if ($('examForm')) {
-    $('examForm').addEventListener('submit', event => {
-        createExam(event).catch(err);
-    });
+    $('examForm').addEventListener('submit', event => createExam(event).catch(err));
 }
 
 if ($('questionForm')) {
-    $('questionForm').addEventListener('submit', event => {
-        addQuestion(event).catch(err);
-    });
+    $('questionForm').addEventListener('submit', event => addQuestion(event).catch(err));
 }
 
 /* =========================================================
@@ -1897,9 +1474,7 @@ if ($('questionForm')) {
 
 async function startExam(examId) {
     try {
-        if (!student) {
-            throw new Error('Student profile not found.');
-        }
+        if (!student) throw new Error('Student profile not found.');
 
         const { data: exam, error: examError } = await sb
             .from('exams')
@@ -1909,10 +1484,7 @@ async function startExam(examId) {
             .single();
 
         if (examError) throw examError;
-
-        if (exam.batch_id !== student.batch_id) {
-            throw new Error('This exam is not assigned to your batch.');
-        }
+        if (exam.batch_id !== student.batch_id) throw new Error('This exam is not assigned to your batch.');
 
         const { data: previous, error: previousError } = await sb
             .from('exam_submissions')
@@ -1922,10 +1494,7 @@ async function startExam(examId) {
             .limit(1);
 
         if (previousError) throw previousError;
-
-        if (previous?.length) {
-            throw new Error('You have already submitted this exam.');
-        }
+        if (previous?.length) throw new Error('You have already submitted this exam.');
 
         const { data: questions, error } = await sb
             .from('questions')
@@ -1934,10 +1503,7 @@ async function startExam(examId) {
             .order('created_at');
 
         if (error) throw error;
-
-        if (!questions?.length) {
-            throw new Error('No questions available.');
-        }
+        if (!questions?.length) throw new Error('No questions available.');
 
         currentExam = exam;
         examQuestions = questions;
@@ -1945,19 +1511,13 @@ async function startExam(examId) {
         answers = {};
 
         $('takeExamPanel')?.classList.remove('hidden');
+        if ($('takeExamTitle')) $('takeExamTitle').textContent = exam.title;
 
-        if ($('takeExamTitle')) {
-            $('takeExamTitle').textContent = exam.title;
-        }
-
-        examDeadline = Date.now() +
-            Number(exam.duration_minutes) * 60000;
+        examDeadline = Date.now() + Number(exam.duration_minutes) * 60000;
 
         renderExamQuestion();
         startExamTimer();
-
         $('takeExamPanel')?.scrollIntoView({ behavior: 'smooth' });
-
     } catch (error) {
         err(error);
     }
@@ -1966,7 +1526,6 @@ async function startExam(examId) {
 function renderExamQuestion() {
     const question = examQuestions[questionIndex];
     const container = $('examQuestion');
-
     if (!question || !container) return;
 
     let html = `
@@ -1980,18 +1539,14 @@ function renderExamQuestion() {
 
         html += Object.entries(options).map(([key, value]) => `
             <label class="exam-option">
-                <input type="radio"
-                    name="examAnswer"
-                    value="${safe(key)}"
+                <input type="radio" name="examAnswer" value="${safe(key)}"
                     ${answers[question.id] === key ? 'checked' : ''}>
                 ${safe(key)}. ${safe(value)}
             </label>
         `).join('');
-
     } else {
         html += `
-            <textarea id="writtenAnswer"
-                rows="5"
+            <textarea id="writtenAnswer" rows="5"
                 placeholder="Enter your answer...">${safe(answers[question.id] || '')}</textarea>
         `;
     }
@@ -2005,7 +1560,6 @@ function renderExamQuestion() {
     });
 
     const written = $('writtenAnswer');
-
     if (written) {
         written.addEventListener('input', () => {
             answers[question.id] = written.value;
@@ -2014,9 +1568,7 @@ function renderExamQuestion() {
 
     if ($('nextQuestion')) {
         $('nextQuestion').textContent =
-            questionIndex === examQuestions.length - 1
-                ? 'Submit Exam'
-                : 'Next Question';
+            questionIndex === examQuestions.length - 1 ? 'Submit Exam' : 'Next Question';
     }
 }
 
@@ -2042,14 +1594,12 @@ function startExamTimer() {
 
     timerHandle = setInterval(() => {
         const remaining = Math.max(0, examDeadline - Date.now());
-
         const minutes = Math.floor(remaining / 60000);
         const seconds = Math.floor((remaining % 60000) / 1000);
 
         if ($('examTimer')) {
             $('examTimer').textContent =
-                `${String(minutes).padStart(2, '0')}:` +
-                `${String(seconds).padStart(2, '0')}`;
+                `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
         }
 
         if (remaining <= 0) {
@@ -2073,10 +1623,8 @@ async function submitExam() {
             const marks = Number(question.marks || 1);
             maxScore += marks;
 
-            if (
-                question.type === 'mcq' &&
-                answers[question.id] === question.correct_answer
-            ) {
+            if (question.type === 'mcq' &&
+                answers[question.id] === question.correct_answer) {
                 score += marks;
             }
         });
@@ -2099,12 +1647,9 @@ async function submitExam() {
         answers = {};
 
         $('takeExamPanel')?.classList.add('hidden');
-
         await renderExams();
-
     } catch (error) {
         err(error);
-
     } finally {
         examSubmitting = false;
     }
@@ -2116,16 +1661,12 @@ if ($('nextQuestion')) {
 
 if ($('submitExam')) {
     $('submitExam').addEventListener('click', () => {
-        if (confirm('Are you sure you want to submit the exam?')) {
-            submitExam();
-        }
+        if (confirm('Are you sure you want to submit the exam?')) submitExam();
     });
 }
 
 if ($('refreshExams')) {
-    $('refreshExams').addEventListener('click', () => {
-        renderExams().catch(err);
-    });
+    $('refreshExams').addEventListener('click', () => renderExams().catch(err));
 }
 
 /* =========================================================
@@ -2136,39 +1677,29 @@ async function renderMarks() {
     if (isStaff()) {
         const { data, error } = await sb
             .from('exam_submissions')
-            .select(`
-                score,
-                max_score,
-                submitted_at,
-                students(full_name,student_code),
-                exams(title)
-            `)
+            .select('score,max_score,submitted_at,students(full_name,student_code),exams(title)')
             .order('submitted_at', { ascending: false });
 
         if (error) throw error;
 
-        if ($('marksDescription')) {
-            $('marksDescription').textContent =
-                'Results from all students.';
+        if ($('marksDescription')) $('marksDescription').textContent = 'Results from all students.';
+
+        if ($('marksList')) {
+            $('marksList').innerHTML = renderTable(
+                ['Student', 'Student ID', 'Exam', 'Score', 'Maximum', 'Submitted'],
+                (data || []).map(row => [
+                    safe(row.students?.full_name || '—'),
+                    safe(row.students?.student_code || '—'),
+                    safe(row.exams?.title || '—'),
+                    safe(row.score),
+                    safe(row.max_score),
+                    row.submitted_at ? new Date(row.submitted_at).toLocaleString() : '—'
+                ])
+            );
         }
-
-        $('marksList').innerHTML = renderTable(
-            ['Student', 'Student ID', 'Exam', 'Score', 'Maximum', 'Submitted'],
-            (data || []).map(row => [
-                safe(row.students?.full_name || '—'),
-                safe(row.students?.student_code || '—'),
-                safe(row.exams?.title || '—'),
-                safe(row.score),
-                safe(row.max_score),
-                row.submitted_at
-                    ? new Date(row.submitted_at).toLocaleString()
-                    : '—'
-            ])
-        );
-
     } else {
         if (!student) {
-            $('marksList').textContent = 'No student record linked.';
+            if ($('marksList')) $('marksList').textContent = 'No student record linked.';
             return;
         }
 
@@ -2180,22 +1711,19 @@ async function renderMarks() {
 
         if (error) throw error;
 
-        if ($('marksDescription')) {
-            $('marksDescription').textContent =
-                'Only your personal results are shown.';
-        }
+        if ($('marksDescription')) $('marksDescription').textContent = 'Only your personal results are shown.';
 
-        $('marksList').innerHTML = renderTable(
-            ['Exam', 'Score', 'Maximum', 'Submitted'],
-            (data || []).map(row => [
-                safe(row.exams?.title || '—'),
-                safe(row.score),
-                safe(row.max_score),
-                row.submitted_at
-                    ? new Date(row.submitted_at).toLocaleString()
-                    : '—'
-            ])
-        );
+        if ($('marksList')) {
+            $('marksList').innerHTML = renderTable(
+                ['Exam', 'Score', 'Maximum', 'Submitted'],
+                (data || []).map(row => [
+                    safe(row.exams?.title || '—'),
+                    safe(row.score),
+                    safe(row.max_score),
+                    row.submitted_at ? new Date(row.submitted_at).toLocaleString() : '—'
+                ])
+            );
+        }
     }
 }
 
@@ -2218,9 +1746,7 @@ async function refreshStats() {
             .from(table)
             .select('*', { count: 'exact', head: true });
 
-        if (!error && $(id)) {
-            $(id).textContent = count ?? 0;
-        }
+        if (!error && $(id)) $(id).textContent = count ?? 0;
     }
 }
 
@@ -2237,13 +1763,8 @@ async function loadMySummary() {
     const rows = data || [];
     const present = rows.filter(row => row.status === 'present').length;
 
-    if ($('myAttendanceCount')) {
-        $('myAttendanceCount').textContent = rows.length;
-    }
-
-    if ($('myPresentCount')) {
-        $('myPresentCount').textContent = present;
-    }
+    if ($('myAttendanceCount')) $('myAttendanceCount').textContent = rows.length;
+    if ($('myPresentCount')) $('myPresentCount').textContent = present;
 
     if ($('myAttendancePercent')) {
         $('myAttendancePercent').textContent =
@@ -2256,10 +1777,7 @@ async function loadMySummary() {
         .eq('student_id', student.id);
 
     if (countError) throw countError;
-
-    if ($('myResultCount')) {
-        $('myResultCount').textContent = count ?? 0;
-    }
+    if ($('myResultCount')) $('myResultCount').textContent = count ?? 0;
 }
 
 /* =========================================================
@@ -2268,63 +1786,39 @@ async function loadMySummary() {
 
 async function loadPage(name) {
     try {
-        if (name === 'overview') {
-            await loadMySummary();
-        }
-
-        if (name === 'batches') {
-            await renderBatches();
-        }
-
-        if (name === 'students') {
-            await renderStudents();
-        }
+        if (name === 'overview') await loadMySummary();
+        if (name === 'batches') await renderBatches();
+        if (name === 'students') await renderStudents();
 
         if (name === 'attendance') {
             if (isStaff()) {
-                if ($('attendanceList') &&
-                    !$('attendanceList').innerHTML.trim()) {
-                    $('attendanceList').innerHTML =
-                        'Select a batch and load students.';
+                if ($('attendanceList') && !$('attendanceList').innerHTML.trim()) {
+                    $('attendanceList').innerHTML = 'Select a batch and load students.';
                 }
             } else {
                 await renderMyAttendance();
             }
         }
 
-        if (name === 'marks') {
-            await renderMarks();
-        }
-
-        if (name === 'assignments') {
-            await renderAssignments();
-        }
-
-        if (name === 'resources') {
-            await renderResources();
-        }
-
-        if (name === 'exams') {
-            await renderExams();
-        }
-
+        if (name === 'marks') await renderMarks();
+        if (name === 'assignments') await renderAssignments();
+        if (name === 'resources') await renderResources();
+        if (name === 'exams') await renderExams();
     } catch (error) {
         err(error);
     }
 }
 
 /* =========================================================
-   APPLICATION INITIALIZATION
+   INITIALIZATION
 ========================================================= */
 
 async function initializeApp() {
     if (initialized) return;
-
     initialized = true;
 
     try {
         const { data, error } = await sb.auth.getSession();
-
         if (error) throw error;
 
         if (data?.session) {
@@ -2333,7 +1827,6 @@ async function initializeApp() {
             $('authView')?.classList.remove('hidden');
             $('appView')?.classList.add('hidden');
         }
-
     } catch (error) {
         console.error('Initialization error:', error);
         toast(error.message || 'Unable to initialize application.');
@@ -2345,7 +1838,6 @@ sb.auth.onAuthStateChange((event, session) => {
         user = null;
         profile = null;
         student = null;
-
         $('appView')?.classList.add('hidden');
         $('authView')?.classList.remove('hidden');
     }
