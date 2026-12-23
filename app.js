@@ -59,7 +59,8 @@ const message = (id, text, isError = false) => {
 
 const isAdmin = () => profile?.role === "admin";
 const isTrainer = () => profile?.role === "trainer";
-const isStaff = () => isAdmin() || isTrainer();
+const isStaffRole = () => profile?.role === "staff";
+const isStaff = () => isAdmin() || isTrainer() || isStaffRole();
 const isStudent = () => profile?.role === "student";
 
 /* ================= AUTHENTICATION ================= */
@@ -266,7 +267,7 @@ async function loadProfile() {
         );
     }
 
-    if (!["admin", "trainer", "student"].includes(data.role)) {
+    if (!["admin", "trainer", "staff", "student"].includes(data.role)) {
         throw new Error(
             "Invalid account role in public.profiles: " + data.role
         );
@@ -322,25 +323,19 @@ async function loadProfile() {
 /* ================= ROLE PERMISSIONS ================= */
 
 function applyRolePermissions() {
-    document.querySelectorAll(".admin-only").forEach(el => {
-        el.hidden = !isAdmin();
-    });
+    const setVisible = (selector, visible) => {
+        document.querySelectorAll(selector).forEach(el => {
+            el.hidden = !visible;
+            el.classList.toggle("hidden", !visible);
+        });
+    };
 
-    document.querySelectorAll(".staff-only").forEach(el => {
-        el.hidden = !isStaff();
-    });
-
-    document.querySelectorAll(".trainer-only").forEach(el => {
-        el.hidden = !isTrainer();
-    });
-
-    document.querySelectorAll(".trainer-hide").forEach(el => {
-        el.hidden = isTrainer();
-    });
-
-    document.querySelectorAll(".student-only").forEach(el => {
-        el.hidden = !isStudent();
-    });
+    // Update both the HTML hidden property and the CSS utility class.
+    // The .hidden rule uses !important, so changing only `hidden` is insufficient.
+    setVisible(".admin-only", isAdmin());
+    setVisible(".staff-only", isStaff());
+    setVisible(".trainer-only", isTrainer());
+    setVisible(".student-only", isStudent());
 
     if ($("sideName")) $("sideName").textContent = profile.full_name || user.email;
     if ($("sideRole")) $("sideRole").textContent = profile.role;
@@ -359,7 +354,8 @@ async function loadDashboard() {
             loadStudents(),
             loadAssignments(),
             loadResources(),
-            loadExams()
+            loadExams(),
+            loadMarks()
         ]);
     }
 
@@ -367,7 +363,8 @@ async function loadDashboard() {
         await Promise.all([
             loadStudentAssignments(),
             loadStudentResources(),
-            loadStudentExams()
+            loadStudentExams(),
+            loadStudentMarks()
         ]);
     }
 
@@ -446,6 +443,7 @@ function populateBatchSelects(list) {
     const ids = [
         "studentBatch",
         "attendanceBatch",
+        "historyBatch",
         "assignmentBatch",
         "resourceBatch",
         "examBatch",
@@ -739,6 +737,64 @@ function renderAttendance(records) {
             <td>${escapeHTML(record.status)}</td>
         </tr>
     `).join("");
+}
+
+/* ================= MANUAL MARKS ================= */
+async function loadMarks() {
+    if (!isStaff()) return;
+    const { data, error } = await sb.from("student_marks")
+        .select("*,students(full_name,student_code)")
+        .order("assessment_date", { ascending: false });
+    if (error) throw error;
+    renderMarks(data || [], true);
+    const select = $("marksStudent");
+    if (select) {
+        const selected = select.value;
+        select.innerHTML = '<option value="">Select student</option>' + students.map(s =>
+            `<option value="${escapeHTML(s.id)}">${escapeHTML(s.student_code)} — ${escapeHTML(s.full_name)}</option>`
+        ).join("");
+        if (students.some(s => s.id === selected)) select.value = selected;
+    }
+}
+
+async function loadStudentMarks() {
+    if (!student?.id) return;
+    const { data, error } = await sb.from("student_marks").select("*")
+        .eq("student_id", student.id).order("assessment_date", { ascending: false });
+    if (error) { console.error("Marks loading error:", error); return; }
+    renderMarks(data || [], false);
+}
+
+function renderMarks(rows, showStudent) {
+    const container = $("marksList");
+    if (!container) return;
+    if (!rows.length) {
+        container.innerHTML = '<p class="muted">No marks have been entered yet.</p>';
+        return;
+    }
+    container.innerHTML = `<table><thead><tr>${showStudent ? '<th>Student</th>' : ''}<th>Subject</th><th>Assessment</th><th>Marks</th><th>Percentage</th><th>Date</th></tr></thead><tbody>` +
+        rows.map(r => {
+            const pct = Number(r.max_marks) ? (Number(r.marks_obtained) / Number(r.max_marks) * 100).toFixed(1) : '0.0';
+            return `<tr>${showStudent ? `<td>${escapeHTML(r.students?.student_code || '')} ${escapeHTML(r.students?.full_name || '')}</td>` : ''}<td>${escapeHTML(r.subject)}</td><td>${escapeHTML(r.assessment_name)}</td><td>${escapeHTML(r.marks_obtained)} / ${escapeHTML(r.max_marks)}</td><td>${pct}%</td><td>${escapeHTML(r.assessment_date)}</td></tr>`;
+        }).join("") + '</tbody></table>';
+}
+
+async function saveStudentMarks(form) {
+    if (!isStaff()) throw new Error("Staff permission required.");
+    const obtained = Number($("marksObtained").value);
+    const maximum = Number($("marksMaximum").value);
+    if (obtained < 0 || maximum <= 0 || obtained > maximum) throw new Error("Marks must be between 0 and the maximum marks.");
+    const { error } = await sb.from("student_marks").insert({
+        student_id: $("marksStudent").value,
+        subject: $("marksSubject").value.trim(),
+        assessment_name: $("marksAssessment").value.trim(),
+        marks_obtained: obtained,
+        max_marks: maximum,
+        assessment_date: $("marksDate").value,
+        entered_by: user.id
+    });
+    if (error) throw error;
+    await loadMarks();
 }
 
 /* ================= ASSIGNMENTS ================= */
@@ -1217,8 +1273,8 @@ async function toggleExam(id, published) {
 }
 
 async function deleteExam(id) {
-    if (!isAdmin()) {
-        return alert("Admin permission required.");
+    if (!isStaff()) {
+        return alert("Staff permission required.");
     }
 
     if (!confirm("Delete this exam?")) return;
@@ -1635,6 +1691,48 @@ function setupEventListeners() {
         } catch (error) { alert(error.message); }
     });
 
+    // Staff attendance register: load a batch roster, set each status and save in one operation.
+    $("loadAttendance")?.addEventListener("click", async () => {
+        if (!isStaff()) return;
+        const batchId = $("attendanceBatch").value;
+        const date = $("attendanceDate").value || new Date().toLocaleDateString("en-CA");
+        if (!batchId) return alert("Select a batch first.");
+        const { data: roster, error } = await sb.from("students").select("id,student_code,full_name").eq("batch_id", batchId).order("full_name");
+        if (error) return alert(error.message);
+        const { data: saved, error: savedError } = await sb.from("attendance").select("student_id,status").eq("date", date);
+        if (savedError) return alert(savedError.message);
+        const existing = new Map((saved || []).map(x => [x.student_id, x.status]));
+        const box = $("attendanceList");
+        box.innerHTML = `<table><thead><tr><th>Student ID</th><th>Name</th><th>Status</th></tr></thead><tbody>` + (roster || []).map(s =>
+            `<tr><td>${escapeHTML(s.student_code)}</td><td>${escapeHTML(s.full_name)}</td><td><select class="attendance-status" data-student="${s.id}"><option value="present" ${existing.get(s.id)==="present"?'selected':''}>Present</option><option value="absent" ${existing.get(s.id)==="absent"?'selected':''}>Absent</option><option value="leave" ${existing.get(s.id)==="leave"?'selected':''}>Leave</option></select></td></tr>`
+        ).join("") + '</tbody></table>';
+        $("saveAttendance")?.classList.remove("hidden");
+        $("saveAttendance").dataset.date = date;
+    });
+    $("saveAttendance")?.addEventListener("click", async () => {
+        if (!isStaff()) return;
+        const date = $("saveAttendance").dataset.date || $("attendanceDate").value;
+        const entries = [...document.querySelectorAll(".attendance-status")].map(el => ({ student_id: el.dataset.student, date, status: el.value, marked_by: user.id }));
+        if (!entries.length) return alert("Load a batch before saving attendance.");
+        const { error } = await sb.from("attendance").upsert(entries, { onConflict: "student_id,date" });
+        if (error) return alert(error.message);
+        alert("Attendance saved successfully.");
+    });
+    $("loadHistory")?.addEventListener("click", async () => {
+        if (!isStaff()) return;
+        const date = $("historyDate").value || new Date().toLocaleDateString("en-CA");
+        let query = sb.from("attendance").select("date,status,students!inner(student_code,full_name,batch_id)").eq("date", date);
+        if ($("historyBatch").value) query = query.eq("students.batch_id", $("historyBatch").value);
+        const { data, error } = await query.order("date", { ascending: false });
+        if (error) return alert(error.message);
+        $("attendanceHistory").innerHTML = `<table><thead><tr><th>Student ID</th><th>Name</th><th>Date</th><th>Status</th></tr></thead><tbody>` + (data || []).map(r => `<tr><td>${escapeHTML(r.students?.student_code)}</td><td>${escapeHTML(r.students?.full_name)}</td><td>${escapeHTML(r.date)}</td><td>${escapeHTML(r.status)}</td></tr>`).join("") + '</tbody></table>';
+    });
+    $("marksForm")?.addEventListener("submit", async event => {
+        event.preventDefault();
+        try { await saveStudentMarks(event.target); event.target.reset(); $("marksMaximum").value = 100; alert("Marks saved successfully."); }
+        catch (error) { alert(error.message); }
+    });
+
     $("assignmentForm")?.addEventListener("submit", async event => {
         event.preventDefault();
         try {
@@ -1763,6 +1861,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const authNameLabel = $("authName")?.closest("label");
     if (authNameLabel) authNameLabel.hidden = true;
     setupNavigation();
+    const today = new Date().toLocaleDateString("en-CA");
+    if ($("attendanceDate") && !$("attendanceDate").value) $("attendanceDate").value = today;
+    if ($("historyDate") && !$("historyDate").value) $("historyDate").value = today;
+    if ($("marksDate") && !$("marksDate").value) $("marksDate").value = today;
 
     initApp().catch(error => {
         console.error("Application initialization error:", error);
