@@ -1,10 +1,4 @@
 
-/* =========================================================
-   CODE-X MANAGEMENT PORTAL
-   Supabase JavaScript v2
-   Roles: ADMIN / TRAINER / STUDENT
-   ========================================================= */
-
 const cfg = window.CODEX_CONFIG || {};
 
 if (!window.supabase) {
@@ -36,6 +30,7 @@ let questionIndex = 0;
 let answers = {};
 let timerHandle = null;
 let examDeadline = 0;
+let currentAssignmentId = null;
 
 const $ = id => document.getElementById(id);
 
@@ -330,14 +325,11 @@ function applyRolePermissions() {
         el.hidden = !isStudent();
     });
 
-    if ($("profileName")) {
-        $("profileName").textContent =
-            profile.full_name || user.email;
-    }
-
-    if ($("profileRole")) {
-        $("profileRole").textContent = profile.role;
-    }
+    if ($("sideName")) $("sideName").textContent = profile.full_name || user.email;
+    if ($("sideRole")) $("sideRole").textContent = profile.role;
+    if ($("avatar")) $("avatar").textContent = (profile.full_name || user.email || "C").charAt(0).toUpperCase();
+    if ($("welcomeName")) $("welcomeName").textContent = profile.full_name || user.email;
+    if ($("topRole")) $("topRole").textContent = `${profile.role} portal`;
 }
 
 /* ================= DASHBOARD ================= */
@@ -379,7 +371,7 @@ async function loadOverview() {
             head: true
         }),
 
-        sb.from("assignments").select("id", {
+        sb.from("attendance").select("id", {
             count: "exact",
             head: true
         }),
@@ -393,10 +385,10 @@ async function loadOverview() {
     const results = await Promise.all(queries);
 
     const ids = [
-        "totalStudents",
-        "totalBatches",
-        "totalAssignments",
-        "totalExams"
+        "statStudents",
+        "statBatches",
+        "statAssignments",
+        "statExams"
     ];
 
     results.forEach((result, index) => {
@@ -439,7 +431,8 @@ function populateBatchSelects(list) {
         "attendanceBatch",
         "assignmentBatch",
         "resourceBatch",
-        "examBatch"
+        "examBatch",
+        "questionExam"
     ];
 
     ids.forEach(id => {
@@ -869,7 +862,7 @@ async function loadStudentAssignments() {
         return;
     }
 
-    const container = $("studentAssignmentList");
+    const container = $("assignmentList");
 
     if (!container) return;
 
@@ -883,12 +876,21 @@ async function loadStudentAssignments() {
             <p>
                 Due: ${escapeHTML(a.due_date || "Not specified")}
             </p>
+            <button type="button" onclick="openAssignmentSubmission('${a.id}', '${escapeHTML(a.title)}', '${escapeHTML(a.due_date || "")}')">Submit work</button>
 
         </div>
     `).join("");
 }
 
 /* ================= ASSIGNMENT SUBMISSIONS ================= */
+
+function openAssignmentSubmission(id, title, dueDate) {
+    currentAssignmentId = id;
+    if ($("submitAssignmentTitle")) $("submitAssignmentTitle").textContent = title || "Submit Assignment";
+    if ($("submitAssignmentDue")) $("submitAssignmentDue").textContent = dueDate ? `Due: ${dueDate}` : "";
+    $("assignmentSubmitPanel")?.classList.remove("hidden");
+    $("assignmentSubmitPanel")?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
 
 async function submitAssignment(assignmentId, answer) {
     if (!isStudent() || !student) {
@@ -1039,7 +1041,7 @@ async function loadStudentResources() {
         return;
     }
 
-    const container = $("studentResourceList");
+    const container = $("resourceList");
 
     if (!container) return;
 
@@ -1107,6 +1109,13 @@ async function loadExams() {
     exams = data || [];
 
     renderExams();
+    const questionExam = $("questionExam");
+    if (questionExam) {
+        const selected = questionExam.value;
+        questionExam.innerHTML = '<option value="">Select exam</option>' +
+            exams.map(exam => `<option value="${escapeHTML(exam.id)}">${escapeHTML(exam.title)}</option>`).join("");
+        if (exams.some(exam => exam.id === selected)) questionExam.value = selected;
+    }
 }
 
 function renderExams() {
@@ -1227,7 +1236,7 @@ async function loadStudentExams() {
         return;
     }
 
-    const container = $("studentExamList");
+    const container = $("examList");
 
     if (!container) return;
 
@@ -1292,10 +1301,11 @@ async function startExam(examId) {
     examDeadline =
         Date.now() + Number(exam.duration_minutes) * 60000;
 
-    const panel = $("examAttempt");
+    const panel = $("takeExamPanel");
 
     if (panel) {
         panel.hidden = false;
+        panel.classList.remove("hidden");
     }
 
     showQuestion();
@@ -1304,7 +1314,7 @@ async function startExam(examId) {
 
 function showQuestion() {
     const question = examQuestions[questionIndex];
-    const container = $("questionContainer");
+    const container = $("examQuestion");
 
     if (!question || !container) return;
 
@@ -1351,13 +1361,9 @@ function showQuestion() {
     `;
 
     const next = $("nextQuestion");
-
-    if (next) {
-        next.textContent =
-            questionIndex === examQuestions.length - 1
-                ? "Submit Exam"
-                : "Next";
-    }
+    if (next) next.textContent = questionIndex === examQuestions.length - 1 ? "Finish" : "Next"; 
+    if ($("takeExamTitle")) $("takeExamTitle").textContent = currentExam?.title || "Examination";
+    if ($("submitExam")) $("submitExam").classList.toggle("hidden", questionIndex !== examQuestions.length - 1);
 }
 
 function saveCurrentAnswer() {
@@ -1475,10 +1481,7 @@ async function submitExam() {
     examQuestions = [];
     answers = {};
 
-    if ($("examAttempt")) {
-        $("examAttempt").hidden = true;
-    }
-
+    if ($("takeExamPanel")) $("takeExamPanel").classList.add("hidden");
     await loadStudentExams();
 }
 
@@ -1566,11 +1569,9 @@ function setupEventListeners() {
         }
     );
 
-    // Exam next button
-    $("nextQuestion")?.addEventListener(
-        "click",
-        nextQuestion
-    );
+    // Exam navigation and final submit
+    $("nextQuestion")?.addEventListener("click", nextQuestion);
+    $("submitExam")?.addEventListener("click", submitExam);
 
     // Add batch form
     $("addBatchForm")?.addEventListener(
@@ -1581,7 +1582,7 @@ function setupEventListeners() {
             try {
                 await addBatch(
                     $("batchName").value,
-                    $("academicYear").value
+                    $("batchYear").value
                 );
 
                 event.target.reset();
@@ -1591,6 +1592,123 @@ function setupEventListeners() {
             }
         }
     );
+
+    // Batch form
+    $("batchForm")?.addEventListener("submit", async event => {
+        event.preventDefault();
+        try {
+            await addBatch($("batchName").value, $("batchYear").value);
+            event.target.reset();
+        } catch (error) { alert(error.message); }
+    });
+
+    // Student form
+    $("studentForm")?.addEventListener("submit", async event => {
+        event.preventDefault();
+        try {
+            await addStudent({
+                student_code: $("studentCode").value.trim(),
+                full_name: $("studentName").value.trim(),
+                email: $("studentEmail").value.trim().toLowerCase(),
+                phone: $("studentPhone").value.trim(),
+                batch_id: $("studentBatch").value
+            });
+            event.target.reset();
+            alert("Student saved.");
+        } catch (error) { alert(error.message); }
+    });
+
+    $("assignmentForm")?.addEventListener("submit", async event => {
+        event.preventDefault();
+        try {
+            await createAssignment($("assignmentTitle").value, $("assignmentDescription").value,
+                $("assignmentBatch").value, $("assignmentDue").value || null);
+            event.target.reset();
+            alert("Assignment posted.");
+        } catch (error) { alert(error.message); }
+    });
+
+    $("assignmentSubmissionForm")?.addEventListener("submit", async event => {
+        event.preventDefault();
+        try {
+            if (!currentAssignmentId) throw new Error("Choose an assignment first.");
+            await submitAssignment(currentAssignmentId, $("assignmentAnswer").value);
+            event.target.reset();
+            $("assignmentSubmitPanel")?.classList.add("hidden");
+            currentAssignmentId = null;
+        } catch (error) { alert(error.message); }
+    });
+    $("cancelAssignmentSubmit")?.addEventListener("click", () => {
+        $("assignmentSubmitPanel")?.classList.add("hidden");
+        currentAssignmentId = null;
+    });
+
+    $("resourceForm")?.addEventListener("submit", async event => {
+        event.preventDefault();
+        try {
+            const file = $("resourceFile").files[0];
+            await createResource($("resourceTitle").value, $("resourceDescription").value,
+                $("resourceType").value, $("resourceBatch").value, file);
+            event.target.reset();
+            alert("Resource uploaded.");
+        } catch (error) { alert(error.message); }
+    });
+
+    $("examForm")?.addEventListener("submit", async event => {
+        event.preventDefault();
+        try {
+            await createExam($("examTitle").value, $("examType").value, $("examDuration").value,
+                $("examBatch").value, $("examInstructions").value);
+            event.target.reset();
+            alert("Exam created.");
+        } catch (error) { alert(error.message); }
+    });
+
+    $("questionForm")?.addEventListener("submit", async event => {
+        event.preventDefault();
+        try {
+            const type = $("questionType").value;
+            const options = type === "mcq" ? [
+                $("optA").value, $("optB").value, $("optC").value, $("optD").value
+            ].filter(Boolean) : null;
+            const correctLetter = $("correct").value;
+            const correctAnswer = type === "mcq"
+                ? ({A:$("optA").value, B:$("optB").value, C:$("optC").value, D:$("optD").value})[correctLetter]
+                : "";
+            const { error } = await sb.from("questions").insert({
+                exam_id: $("questionExam").value, type, prompt: $("questionText").value,
+                options, correct_answer: correctAnswer, marks: Number($("questionMarks").value || 1)
+            });
+            if (error) throw error;
+            event.target.reset();
+            alert("Question added.");
+        } catch (error) { alert(error.message); }
+    });
+
+    $("questionType")?.addEventListener("change", () => {
+        if ($("mcqFields")) $("mcqFields").hidden = $("questionType").value !== "mcq";
+    });
+
+    // Login / signup tab state
+    document.querySelectorAll("[data-auth]").forEach(tab => tab.addEventListener("click", () => {
+        const signupMode = tab.dataset.auth === "signup";
+        const name = $("authName")?.closest("label");
+        if (name) name.hidden = !signupMode;
+        if ($("authSubmit")) $("authSubmit").textContent = signupMode ? "Create account" : "Sign in";
+        document.querySelectorAll("[data-auth]").forEach(t => t.classList.toggle("active", t === tab));
+    }));
+
+    // Convert the existing auth form into signup when signup tab is active.
+    $("authForm")?.addEventListener("submit", async event => {
+        if (document.querySelector('[data-auth="signup"].active')) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            try {
+                await signup($("authName").value, $("authEmail").value, $("authPassword").value);
+                alert("Account request processed. Check your email if verification is enabled.");
+            } catch (error) { message("authMessage", error.message, true); }
+        }
+    }, true);
 }
 
 /* ================= NAVIGATION ================= */
@@ -1603,7 +1721,7 @@ function setupNavigation() {
             const page = button.dataset.page;
 
             document.querySelectorAll(".page").forEach(section => {
-                section.hidden = section.id !== page;
+                section.hidden = section.id !== `page-${page}`;
             });
 
             document.querySelectorAll("[data-page]").forEach(item => {
@@ -1623,7 +1741,8 @@ function setupNavigation() {
 document.addEventListener("DOMContentLoaded", () => {
 
     setupEventListeners();
-
+    const authNameLabel = $("authName")?.closest("label");
+    if (authNameLabel) authNameLabel.hidden = true;
     setupNavigation();
 
     initApp().catch(error => {
