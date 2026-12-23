@@ -1,4 +1,10 @@
 
+/* =========================================================
+   CODE-X MANAGEMENT PORTAL
+   Supabase JavaScript v2
+   Roles: ADMIN / TRAINER / STUDENT
+   ========================================================= */
+
 const cfg = window.CODEX_CONFIG || {};
 
 if (!window.supabase) {
@@ -104,6 +110,7 @@ function showLogin() {
 
     if (appView) {
         appView.hidden = true;
+        appView.classList.add("hidden");
         appView.style.display = "none";
     }
 }
@@ -123,8 +130,18 @@ function showApp() {
         authView.style.display = "none";
     }
 
+    // Remove the CSS .hidden class as well as the HTML hidden property.
+    // The stylesheet uses display:none !important for .hidden.
+    appView.classList.remove("hidden");
     appView.hidden = false;
     appView.style.display = "block";
+
+    // Always show the overview when the user first enters the portal.
+    document.querySelectorAll(".page").forEach(section => {
+        const isOverview = section.id === "page-overview";
+        section.classList.toggle("hidden", !isOverview);
+        section.hidden = !isOverview;
+    });
 }
 
 async function login(email, password) {
@@ -1721,7 +1738,9 @@ function setupNavigation() {
             const page = button.dataset.page;
 
             document.querySelectorAll(".page").forEach(section => {
-                section.hidden = section.id !== `page-${page}`;
+                const isSelected = section.id === `page-${page}`;
+                section.classList.toggle("hidden", !isSelected);
+                section.hidden = !isSelected;
             });
 
             document.querySelectorAll("[data-page]").forEach(item => {
