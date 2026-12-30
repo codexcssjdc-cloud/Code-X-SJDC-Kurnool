@@ -177,34 +177,24 @@ async function login(email, password) {
 /* ================= SIGNUP ================= */
 
 async function signup(fullName, email, password) {
-    const normalizedEmail = email.trim().toLowerCase();
+    const normalizedEmail = String(email || "").trim().toLowerCase();
+    const normalizedName = String(fullName || "").trim();
 
-    const { data: approved, error: lookupError } = await sb
-        .from("students")
-        .select("id,email,user_id")
-        .ilike("email", normalizedEmail)
-        .maybeSingle();
-
-    if (lookupError) throw lookupError;
-
-    if (!approved) {
-        throw new Error(
-            "Your email is not registered in the approved student list."
-        );
+    if (!normalizedName) throw new Error("Please enter your full name.");
+    if (!normalizedEmail) throw new Error("Please enter your email address.");
+    if (!password || password.length < 6) {
+        throw new Error("Password must contain at least 6 characters.");
     }
 
-    if (approved.user_id) {
-        throw new Error(
-            "An account is already linked to this student record."
-        );
-    }
-
+    // No approved-student-list lookup here. Supabase Auth handles account creation.
+    // The database handle_new_user trigger must create/link the profile and student row;
+    // see signup-trigger-migration.sql supplied with this update.
     const { data, error } = await sb.auth.signUp({
         email: normalizedEmail,
         password,
         options: {
             data: {
-                full_name: fullName.trim()
+                full_name: normalizedName
             }
         }
     });
@@ -212,24 +202,17 @@ async function signup(fullName, email, password) {
     if (error) throw error;
 
     if (data.user && data.session) {
-        const { error: linkError } = await sb
-            .from("students")
-            .update({
-                user_id: data.user.id,
-                full_name: fullName.trim()
-            })
-            .eq("id", approved.id);
-
-        if (linkError) throw linkError;
-
         user = data.user;
         await loadProfile();
+        message("authMessage", "Account created successfully.");
     } else {
         message(
             "authMessage",
-            "Account created. Complete email verification if enabled."
+            "Account created. Check your email to confirm your address, then sign in."
         );
     }
+
+    return data;
 }
 
 async function logout() {
