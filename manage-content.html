@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>CODE-X Website Management</title>
+    <link rel="icon" href="Codex Logo.png">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="public-pages.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="config.js"></script>
+    <script defer src="manage-content.js"></script>
+</head>
+
+<body>
+    <header class="public-nav"><a class="public-brand" href="index.html"><img src="Codex Logo.png"
+                alt="CODE-X"><span><b>CODE-X</b><small>Admin content management</small></span></a>
+        <nav><a href="index.html">Portal</a><a href="events.html">Events</a><a href="gallery.html">Gallery</a></nav><a
+            class="public-login" href="index.html">Back to Portal</a>
+    </header>
+    <main class="manage-wrap">
+        <p class="public-eyebrow">ADMINISTRATION</p>
+        <h1>Website Content Management</h1>
+        <p>Publish events and gallery photos. Published content appears automatically on the public website.</p>
+        <div id="accessNotice" class="notice">Checking your CODE-X administrator session…</div>
+        <div class="manage-grid" id="manager" hidden>
+            <section class="manage-card">
+                <h2>Events</h2>
+                <form id="eventForm"><input type="hidden" name="id"><label>Event title *</label><input name="title"
+                        required maxlength="160"><label>Description</label><textarea name="description"
+                        rows="3"></textarea><label>Event date</label><input name="event_date" type="date"><label>Event
+                        status</label><select name="event_status">
+                        <option value="upcoming">Upcoming Event</option>
+                        <option value="completed">Completed Event</option>
+                    </select><label>Location</label><input name="location"><label>Event image / poster</label><input
+                        name="image" type="file" accept="image/*"><small>Image formats: JPG, PNG, WEBP (up to 10
+                        MB).</small><label>Event PDF / report</label><input name="pdf" type="file"
+                        accept="application/pdf,.pdf"><small>PDF documents up to 25 MB.</small><label
+                        class="inline-check"><input name="is_published" type="checkbox" checked> Publish
+                        immediately</label><button type="submit">Save Event</button><button type="button"
+                        class="secondary-action" data-reset="eventForm">Clear</button></form>
+                <h3>Existing Events</h3>
+                <div id="eventList" class="manage-list"></div>
+            </section>
+
+            <section class="manage-card">
+                <h2>Gallery Photos</h2>
+                <form id="galleryForm"><label>Album name</label><input name="album_name"
+                        placeholder="e.g. Batch 2 Orientation"><label>Caption </label><input name="caption"
+                        maxlength="180"><label>Select photos (multiple allowed) *</label><input name="images"
+                        type="file" accept="image/*" multiple required><label class="inline-check"><input
+                            name="is_published" type="checkbox" checked> Publish immediately</label><button
+                        type="submit">Upload Gallery Photos</button></form>
+                <h3>Existing Photos</h3>
+                <div id="galleryList" class="manage-list"></div>
+            </section>
+        </div>
+    </main>
+</body>
+
+</html>

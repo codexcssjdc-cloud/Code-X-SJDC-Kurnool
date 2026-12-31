@@ -1,0 +1,1092 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Code-X SJDC Kurnool</title>
+
+  <link rel="icon" type="image/webp" href="./Codex Logo.png">
+  <link rel="stylesheet" href="styles.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="config.js"></script>
+  <script defer src="app.js"></script>
+</head>
+
+<body>
+
+  <!-- PUBLIC CODE-X HOME PAGE -->
+  <div id="publicHome" class="public-home">
+    <header class="public-nav">
+      <a class="public-brand" href="#home" aria-label="CODE-X home">
+        <img src="./Codex Logo.png" alt="CODE-X Logo">
+        <span><b>CODE-X</b><small>SJDC Kurnool</small></span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="#home">Home</a>
+        <a href="#about">About</a>
+        <a href="#vision">Vision &amp; Mission</a>
+        <a href="#activities">Activities</a>
+        <a href="events.html">Events</a>
+        <a href="gallery.html">Gallery</a>
+      </nav>
+      <button class="public-login" type="button" data-open-login>Login <span aria-hidden="true">→</span></button>
+    </header>
+
+    <main>
+      <section class="public-hero" id="home">
+        <div class="hero-copy">
+          <p class="public-eyebrow">SJC DEGREE COLLEGE • KURNOOL</p>
+          <h1>Think. Create.<br><span>Collaborate.</span></h1>
+          <p class="hero-lead">Welcome to CODE-X, the student club focused on curiosity, collaboration and logical
+            thinking.</p>
+          <div class="hero-actions">
+            <a class="hero-primary" href="#about">Explore CODE-X</a>
+            <button class="hero-secondary" type="button" data-open-login>Student / Staff Login</button>
+          </div>
+        </div>
+        <div class="hero-art" aria-label="CODE-X club branding">
+          <div class="hero-orbit orbit-one"></div>
+          <div class="hero-orbit orbit-two"></div>
+          <img src="./Codex Logo.png" alt="CODE-X club logo">
+          <span class="orbit-label label-one">LEARN</span><span class="orbit-label label-two">BUILD</span><span
+            class="orbit-label label-three">GROW</span>
+        </div>
+      </section>
+
+      <section class="public-section about-section" id="about">
+        <p class="public-eyebrow">WHO WE ARE</p>
+        <h2>About <span>CODE-X</span></h2>
+        <p class="section-intro">CODE-X is a student-focused learning community at SJDC Kurnool. It encourages students
+          to explore ideas, learn together, strengthen problem-solving skills and carry the club's legacy forward.</p>
+        <div class="about-points">
+          <article><span>01</span>
+            <h3>Curiosity</h3>
+            <p>Ask questions, explore concepts and keep learning.</p>
+          </article>
+          <article><span>02</span>
+            <h3>Collaboration</h3>
+            <p>Share knowledge and grow through peer learning.</p>
+          </article>
+          <article><span>03</span>
+            <h3>Logical Thinking</h3>
+            <p>Build confidence in reasoning and problem-solving.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="public-section vision-section" id="vision">
+        <div class="vision-card">
+          <p class="public-eyebrow">OUR DIRECTION</p>
+          <h2>Vision</h2>
+          <p>To ignite curiosity, encourage collaboration, and sharpen logical thinking among students.</p>
+        </div>
+        <div class="mission-card">
+          <p class="public-eyebrow">OUR COMMITMENT</p>
+          <h2>Mission</h2>
+          <p>CODE-X shall help students work together, learn from one another and develop practical skills through
+            shared learning and club activities.</p>
+        </div>
+      </section>
+
+      <section class="public-section activities-section" id="activities">
+        <p class="public-eyebrow">LEARN TOGETHER • BUILD TOGETHER</p>
+        <h2>Learning beyond the classroom</h2>
+        <p class="section-intro">The CODE-X platform supports club learning, peer activities, events and student
+          development.</p>
+        <div class="activity-grid">
+          <article>
+            <div class="activity-icon">⌘</div>
+            <h3>Technical Learning</h3>
+            <p>Build foundations in programming and logical problem-solving.</p>
+          </article>
+          <article>
+            <div class="activity-icon">⇄</div>
+            <h3>Peer Learning</h3>
+            <p>Learn collaboratively by sharing knowledge and practice.</p>
+          </article>
+          <article>
+            <div class="activity-icon">✦</div>
+            <h3>Club Activities</h3>
+            <p>Participate in activities that encourage initiative and teamwork.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="public-cta">
+        <div>
+          <p class="public-eyebrow">CODE-X STUDENT • TRAINER • ADMIN PORTAL</p>
+          <h2>Continue your CODE-X journey.</h2>
+          <p>Sign in to access batches, attendance, assignments, learning resources and online tests.</p>
+        </div>
+        <button type="button" data-open-login>Open Login <span aria-hidden="true">→</span></button>
+      </section>
+    </main>
+    <footer class="public-footer"><span>© CODE-X • SJDC Kurnool</span><a
+        href="https://sites.google.com/view/code-xsjdc/home" target="_blank" rel="noopener">Original Google Sites page
+        ↗</a></footer>
+  </div>
+
+  <!-- AUTHENTICATION -->
+  <div id="authView" class="auth-wrap" hidden>
+    <section class="auth-card">
+
+      <div class="brand-mark">
+        <img src="./Codex Logo.png" alt="CODE-X Logo">
+      </div>
+
+      <p class="eyebrow">CODE-X • STUDENT, TRAINER & ADMIN PLATFORM</p>
+
+      <h1>Code-X Batch Data <span>&</span><br>Test Center</h1>
+
+      <div class="tabs">
+        <button class="tab active" data-auth="login">Sign in</button>
+        <button class="tab" data-auth="signup">Create account</button>
+      </div>
+
+      <form id="authForm">
+
+        <label>Full name
+          <input id="authName" autocomplete="name" placeholder="Your full name">
+        </label>
+
+        <label>Email address
+          <input id="authEmail" type="email" required autocomplete="email" placeholder="name@example.com">
+        </label>
+
+        <label>Password
+          <input id="authPassword" type="password" required minlength="6" autocomplete="current-password"
+            placeholder="At least 6 characters">
+        </label>
+
+        <button class="primary full" id="authSubmit">Sign in</button>
+
+      </form>
+
+      <p id="authMessage" class="message"></p>
+      <button class="back-home" type="button" data-back-home>← Back to CODE-X Home</button>
+
+    </section>
+  </div>
+
+  <!-- MAIN APPLICATION -->
+  <div id="appView" class="app hidden">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+      <div class="side-brand">
+        <div class="brand-mark small">
+          <img src="./Codex Logo.png" alt="CODE-X Logo">
+        </div>
+
+        <div>
+          <b>Code-X SJDC Kurnool</b>
+          <small>Student, Trainer & Admin Portal</small>
+        </div>
+      </div>
+
+      <nav id="navigation">
+
+        <button class="nav-item active" data-page="overview">
+          ◫ <span>Overview</span>
+        </button>
+
+        <button class="nav-item admin-only" data-page="batches">
+          ▦ <span>Batches</span>
+        </button>
+
+        <button class="nav-item admin-only" data-page="students">
+          ♙ <span>Students</span>
+        </button>
+
+        <a class="nav-item admin-only website-management-link" href="manage-content.html"
+          style="text-decoration:none;display:flex;align-items:center;gap:10px">
+          <span aria-hidden="true">✦</span> <span>Website Management</span>
+        </a>
+
+        <button class="nav-item" data-page="attendance">
+          ✓ <span>Attendance</span>
+        </button>
+
+        <button class="nav-item" data-page="marks">
+          ▤ <span>Marks & Results</span>
+        </button>
+
+        <button class="nav-item" data-page="assignments">
+          ✎ <span>Assignments</span>
+        </button>
+
+        <button class="nav-item" data-page="resources">
+          ▣ <span>Syllabus & Notes</span>
+        </button>
+
+        <button class="nav-item" data-page="exams">
+          ⌘ <span>Online Tests</span>
+        </button>
+
+      </nav>
+
+      <div class="side-bottom">
+
+        <div class="user-chip">
+          <div class="avatar" id="avatar">C</div>
+
+          <div>
+            <b id="sideName">User</b>
+            <small id="sideRole">Student</small>
+          </div>
+        </div>
+
+        <button id="logoutBtn" class="logout">↪ Sign out</button>
+
+      </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">CODE-X SJDC KURNOOL</p>
+          <h2 id="pageTitle">Overview</h2>
+        </div>
+
+        <div class="top-right">
+          <span class="status-dot"></span>
+          <span id="topRole">Student Portal</span>
+        </div>
+      </header>
+
+      <div id="notice" class="notice hidden"></div>
+
+      <!-- OVERVIEW -->
+      <section class="page" id="page-overview">
+
+        <div class="welcome">
+          <div>
+            <p class="eyebrow">YOUR CONTROL CENTER</p>
+            <h1>Welcome back, <span id="welcomeName">there</span>.</h1>
+            <p class="muted" id="welcomeDescription">
+              Everything happening across your CODE-X activities.
+            </p>
+          </div>
+
+          <div class="welcome-icon">✦</div>
+        </div>
+
+        <div class="stats admin-only">
+
+          <article class="stat">
+            <span>Total students</span>
+            <strong id="statStudents">—</strong>
+            <small>Registered learners</small>
+          </article>
+
+          <article class="stat">
+            <span>Active batches</span>
+            <strong id="statBatches">—</strong>
+            <small>Learning groups</small>
+          </article>
+
+          <article class="stat">
+            <span>Attendance records</span>
+            <strong id="statAttendance">—</strong>
+            <small>Daily entries</small>
+          </article>
+
+          <article class="stat">
+            <span>Published tests</span>
+            <strong id="statExams">—</strong>
+            <small>Available examinations</small>
+          </article>
+
+        </div>
+
+        <div class="panel admin-only">
+
+          <div class="panel-head">
+            <div>
+              <h3>Quick actions</h3>
+              <p class="muted">Jump into your regular tasks.</p>
+            </div>
+          </div>
+
+          <div class="quick-grid">
+
+            <button class="quick admin-only" data-goto="students">
+              <b>＋</b><span>Add student</span>
+            </button>
+
+            <button class="quick admin-only" data-goto="attendance">
+              <b>✓</b><span>Mark attendance</span>
+            </button>
+
+            <button class="quick" data-goto="exams">
+              <b>⌘</b><span>Open tests</span>
+            </button>
+
+          </div>
+        </div>
+
+        <div class="panel student-only" id="studentOverviewPanel">
+
+          <div class="panel-head">
+            <div>
+              <h3>My Academic Summary</h3>
+              <p class="muted">
+                Only your personal attendance and test performance.
+              </p>
+            </div>
+          </div>
+
+          <div class="stats student-summary-stats">
+
+            <article class="stat">
+              <span>My attendance</span>
+              <strong id="myAttendancePercent">—%</strong>
+              <small>Based on marked classes</small>
+            </article>
+
+            <article class="stat">
+              <span>Classes attended</span>
+              <strong id="myPresentCount">—</strong>
+              <small>Present records</small>
+            </article>
+
+            <article class="stat">
+              <span>Attendance records</span>
+              <strong id="myAttendanceCount">—</strong>
+              <small>Your records only</small>
+            </article>
+
+            <article class="stat">
+              <span>My test results</span>
+              <strong id="myResultCount">—</strong>
+              <small>Published submissions</small>
+            </article>
+
+          </div>
+
+          <div class="quick-grid student-quick-grid">
+
+            <button class="quick" data-goto="attendance">
+              <b>✓</b><span>My attendance</span>
+            </button>
+
+            <button class="quick" data-goto="marks">
+              <b>▤</b><span>My marks</span>
+            </button>
+
+            <button class="quick" data-goto="exams">
+              <b>⌘</b><span>Available tests</span>
+            </button>
+
+          </div>
+        </div>
+
+        <div class="panel trainer-only hidden" id="trainerOverviewPanel">
+
+          <div class="panel-head">
+            <div>
+              <h3>Trainer Workspace</h3>
+              <p class="muted">
+                Manage student attendance and review test results.
+              </p>
+            </div>
+          </div>
+
+          <div class="quick-grid">
+
+            <button class="quick" data-goto="attendance">
+              <b>✓</b><span>Mark attendance</span>
+            </button>
+
+            <button class="quick" data-goto="marks">
+              <b>▤</b><span>View test results</span>
+            </button>
+
+          </div>
+        </div>
+
+        <div class="panel">
+
+          <div class="panel-head">
+            <div>
+              <h3>My CODE-X profile</h3>
+              <p class="muted">Your account information.</p>
+            </div>
+          </div>
+
+          <div id="myProfile" class="profile-grid"></div>
+
+        </div>
+
+      </section>
+
+      <!-- BATCHES -->
+      <section class="page hidden" id="page-batches">
+
+        <div class="panel">
+
+          <div class="panel-head">
+            <div>
+              <h3>Create a batch</h3>
+              <p class="muted">
+                Add a new CODE-X intake or learning group.
+              </p>
+            </div>
+          </div>
+
+          <form id="batchForm" class="inline-form">
+
+            <label>Batch name
+              <input id="batchName" required placeholder="Batch 2 (2026–2027)">
+            </label>
+
+            <label>Academic year
+              <input id="batchYear" placeholder="2026–2027">
+            </label>
+
+            <button class="primary">Create batch</button>
+
+          </form>
+
+          <div class="csv-import">
+
+            <label>Import batch details from CSV
+              <input id="batchCsvFile" type="file" accept=".csv,text/csv">
+            </label>
+
+            <button id="importBatchesBtn" type="button" class="secondary">
+              Import CSV
+            </button>
+
+            <small>
+              CSV columns: <b>name</b> (or batch_name) and
+              <b>academic_year</b> (or year).
+            </small>
+
+          </div>
+        </div>
+
+        <div class="panel">
+
+          <div class="panel-head">
+            <h3>All batches</h3>
+          </div>
+
+          <div id="batchList" class="table-wrap"></div>
+
+        </div>
+
+      </section>
+
+      <!-- STUDENTS -->
+      <section class="page hidden" id="page-students">
+
+        <div class="panel">
+
+          <div class="panel-head">
+            <div>
+              <h3>Add student</h3>
+              <p class="muted">
+                Create a student record. The student must also create an
+                account using the same email.
+              </p>
+            </div>
+          </div>
+
+          <form id="studentForm" class="form-grid">
+
+            <label>Student ID
+              <input id="studentCode" required placeholder="CODEX-2026-001">
+            </label>
+
+            <label>Full name
+              <input id="studentName" required>
+            </label>
+
+            <label>Email
+              <input id="studentEmail" type="email" required>
+            </label>
+
+            <label>Phone
+              <input id="studentPhone">
+            </label>
+
+            <label>Batch
+              <select id="studentBatch" required></select>
+            </label>
+
+            <button class="primary">Save student</button>
+
+          </form>
+        </div>
+
+        <div class="panel">
+
+          <div class="panel-head">
+            <h3>Import students from Excel</h3>
+          </div>
+
+          <div class="export-controls">
+
+            <label>Assign imported students to batch
+              <select id="importBatch"></select>
+            </label>
+
+            <label>Excel file
+              <input id="studentExcel" type="file" accept=".xlsx,.xls">
+            </label>
+
+            <button id="previewExcel" type="button" class="secondary">
+              Preview Excel
+            </button>
+
+            <button id="importExcel" type="button" class="primary" disabled>
+              Import Students
+            </button>
+
+          </div>
+
+          <div id="excelPreview" class="table-wrap"></div>
+
+        </div>
+
+        <div class="export-controls batch-export-controls">
+
+          <label>Export students from batch
+            <select id="exportBatchSelect">
+              <option value="">Select Batch</option>
+            </select>
+          </label>
+
+          <button id="exportSelectedBatch" class="secondary" type="button">
+            ↓ Export Selected Batch
+          </button>
+
+        </div>
+
+        <!-- STUDENT DIRECTORY WITH BATCH FILTER -->
+        <div class="panel">
+
+          <div class="panel-head">
+            <div>
+              <h3>Student Directory</h3>
+              <p class="muted">
+                View student details separately according to their batches.
+              </p>
+            </div>
+          </div>
+
+          <div class="toolbar">
+
+            <label>Filter students by batch
+              <select id="studentDirectoryBatch">
+                <option value="">All Batches</option>
+              </select>
+            </label>
+
+            <button id="refreshStudentDirectory" type="button" class="secondary">
+              Refresh Directory
+            </button>
+
+          </div>
+
+          <div id="studentList" class="table-wrap"></div>
+
+        </div>
+
+      </section>
+
+      <!-- ATTENDANCE -->
+      <section class="page hidden" id="page-attendance">
+
+        <div class="panel staff-only hidden" id="staffAttendancePanel">
+
+          <div class="panel-head">
+            <div>
+              <h3>Attendance register</h3>
+              <p class="muted">
+                Select a batch and date, then mark each student.
+              </p>
+            </div>
+          </div>
+
+          <div class="toolbar">
+
+            <label>Batch
+              <select id="attendanceBatch"></select>
+            </label>
+
+            <label>Date
+              <input type="date" id="attendanceDate">
+            </label>
+
+            <button id="loadAttendance" class="secondary">
+              Load students
+            </button>
+
+          </div>
+
+          <div id="attendanceList" class="table-wrap"></div>
+
+          <button id="saveAttendance" class="primary hidden">
+            Save attendance
+          </button>
+
+          <div class="panel attendance-history-panel" id="attendanceHistoryPanel">
+
+            <div class="panel-head">
+              <div>
+                <h3>Attendance History</h3>
+                <p class="muted">
+                  Admin and Trainers can view saved attendance for every batch.
+                </p>
+              </div>
+            </div>
+
+            <div class="toolbar">
+
+              <label>Batch
+                <select id="historyBatch"></select>
+              </label>
+
+              <label>Date
+                <input type="date" id="historyDate">
+              </label>
+
+              <button id="loadHistory" type="button" class="secondary">
+                View attendance
+              </button>
+
+              <button id="exportAttendanceHistory" type="button" class="secondary">
+                Export CSV
+              </button>
+
+            </div>
+
+            <div id="attendanceHistory" class="table-wrap"></div>
+
+          </div>
+        </div>
+
+        <div class="panel student-only" id="studentAttendancePanel">
+
+          <div class="panel-head">
+            <div>
+              <h3>My attendance</h3>
+              <p class="muted">
+                Your personal date-wise attendance history.
+              </p>
+            </div>
+          </div>
+
+          <div id="myAttendance" class="table-wrap"></div>
+
+        </div>
+
+      </section>
+
+      <!-- MARKS AND RESULTS -->
+      <section class="page hidden" id="page-marks">
+
+        <div class="panel staff-only hidden" id="marksEntryPanel">
+          <div class="panel-head">
+            <div>
+              <h3>Enter student marks</h3>
+              <p class="muted">Add internal, practical, assignment or examination marks for a student.</p>
+            </div>
+          </div>
+          <form id="marksForm" class="form-grid">
+            <label>Student
+              <select id="marksStudent" required></select>
+            </label>
+            <label>Subject / Course
+              <input id="marksSubject" required maxlength="120" placeholder="Python Programming">
+            </label>
+            <label>Assessment name
+              <input id="marksAssessment" required maxlength="120" placeholder="Internal Test 1">
+            </label>
+            <label>Marks obtained
+              <input id="marksObtained" type="number" min="0" step="0.01" required>
+            </label>
+            <label>Maximum marks
+              <input id="marksMaximum" type="number" min="0.01" step="0.01" value="100" required>
+            </label>
+            <label>Date
+              <input id="marksDate" type="date" required>
+            </label>
+            <button class="primary" type="submit">Save marks</button>
+          </form>
+        </div>
+
+        <div class="panel">
+
+          <div class="panel-head">
+            <div>
+              <h3>Marks & Results</h3>
+              <p class="muted" id="marksDescription">
+                Review exam scores and student performance.
+              </p>
+            </div>
+          </div>
+
+          <div id="marksList" class="table-wrap"></div>
+
+        </div>
+
+      </section>
+
+      <!-- ASSIGNMENTS -->
+      <section class="page hidden" id="page-assignments">
+
+        <div class="panel staff-only hidden" id="assignmentCreatePanel">
+
+          <div class="panel-head">
+            <div>
+              <h3>Post an Assignment</h3>
+              <p class="muted">
+                Publish work for a selected batch.
+              </p>
+            </div>
+          </div>
+
+          <form id="assignmentForm" class="form-grid">
+
+            <label>Assignment title
+              <input id="assignmentTitle" required maxlength="160">
+            </label>
+
+            <label>Batch
+              <select id="assignmentBatch" required></select>
+            </label>
+
+            <label>Due date
+              <input id="assignmentDue" type="date">
+            </label>
+
+            <label>Attachment (optional)
+              <input id="assignmentFile" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.png,.jpg,.jpeg">
+            </label>
+
+            <label class="wide">Instructions / Question
+              <textarea id="assignmentDescription" rows="4" required></textarea>
+            </label>
+
+            <button class="primary" type="submit">
+              Post Assignment
+            </button>
+
+          </form>
+        </div>
+
+        <div class="panel">
+
+          <div class="panel-head">
+
+            <div>
+              <h3>Assignments</h3>
+              <p class="muted">
+                Open the assignment and submit your work here.
+              </p>
+            </div>
+
+            <button id="refreshAssignments" class="secondary" type="button">
+              Refresh
+            </button>
+
+          </div>
+
+          <div id="assignmentList" class="cards-grid"></div>
+
+        </div>
+
+        <div class="panel hidden" id="assignmentSubmitPanel">
+
+          <div class="panel-head">
+            <div>
+              <h3 id="submitAssignmentTitle">Submit Assignment</h3>
+              <p class="muted" id="submitAssignmentDue"></p>
+            </div>
+          </div>
+
+          <form id="assignmentSubmissionForm" class="form-grid">
+
+            <label class="wide">Your answer
+              <textarea id="assignmentAnswer" rows="6" placeholder="Type your answer here..."></textarea>
+            </label>
+
+            <label class="wide">Upload your work (optional)
+              <input id="submissionFile" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.png,.jpg,.jpeg,.zip">
+            </label>
+
+            <button class="primary" type="submit">
+              Submit Assignment
+            </button>
+
+            <button class="secondary" id="cancelAssignmentSubmit" type="button">
+              Cancel
+            </button>
+
+          </form>
+        </div>
+
+        <div class="panel staff-only hidden">
+
+          <div class="panel-head">
+            <h3>Student Submissions</h3>
+          </div>
+
+          <div id="assignmentSubmissions" class="table-wrap"></div>
+
+        </div>
+
+      </section>
+
+      <!-- SYLLABUS AND NOTES -->
+      <section class="page hidden" id="page-resources">
+
+        <div class="panel staff-only hidden">
+
+          <div class="panel-head">
+            <div>
+              <h3>Upload Syllabus or Notes</h3>
+              <p class="muted">
+                Choose the batch, academic year and resource type.
+              </p>
+            </div>
+          </div>
+
+          <form id="resourceForm" class="form-grid">
+
+            <label>Title
+              <input id="resourceTitle" required maxlength="160">
+            </label>
+
+            <label>Batch
+              <select id="resourceBatch" required></select>
+            </label>
+
+            <label>Academic year
+              <input id="resourceYear" required placeholder="2026-2027">
+            </label>
+
+            <label>Type
+              <select id="resourceType">
+                <option value="syllabus">Syllabus</option>
+                <option value="notes">Notes</option>
+              </select>
+            </label>
+
+            <label class="wide">Description
+              <textarea id="resourceDescription" rows="3"></textarea>
+            </label>
+
+            <label class="wide">File
+              <input id="resourceFile" type="file" required
+                accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.png,.jpg,.jpeg,.zip">
+            </label>
+
+            <button class="primary" type="submit">
+              Upload Resource
+            </button>
+
+          </form>
+        </div>
+
+        <div class="panel">
+
+          <div class="panel-head">
+
+            <div>
+              <h3>Learning Materials</h3>
+              <p class="muted">
+                Students see resources assigned to their own batch and academic year.
+              </p>
+            </div>
+
+            <button id="refreshResources" class="secondary" type="button">
+              Refresh
+            </button>
+
+          </div>
+
+          <div class="toolbar">
+
+            <label>Resource type
+              <select id="resourceFilter">
+                <option value="all">All resources</option>
+                <option value="syllabus">Syllabus</option>
+                <option value="notes">Notes</option>
+              </select>
+            </label>
+
+          </div>
+
+          <div id="resourceList" class="cards-grid"></div>
+
+        </div>
+
+      </section>
+
+      <!-- ONLINE TESTS -->
+      <section class="page hidden" id="page-exams">
+
+        <div class="panel staff-only hidden">
+
+          <div class="panel-head">
+            <div>
+              <h3>Create examination</h3>
+              <p class="muted">
+                Create an MCQ or programming test.
+              </p>
+            </div>
+          </div>
+
+          <form id="examForm" class="form-grid">
+
+            <label>Exam title
+              <input id="examTitle" required placeholder="C Language Assessment">
+            </label>
+
+            <label>Type
+              <select id="examType">
+                <option value="mcq">MCQ</option>
+                <option value="programming">Programming</option>
+              </select>
+            </label>
+
+            <label>Duration (minutes)
+              <input id="examDuration" type="number" min="1" value="30">
+            </label>
+
+            <label>Batch
+              <select id="examBatch"></select>
+            </label>
+
+            <label class="wide">Instructions
+              <textarea id="examInstructions" rows="2"></textarea>
+            </label>
+
+            <button class="primary">Create test</button>
+
+          </form>
+        </div>
+
+        <div class="panel staff-only hidden">
+
+          <h3>Add question to an exam</h3>
+
+          <form id="questionForm" class="form-grid">
+
+            <label>Exam
+              <select id="questionExam"></select>
+            </label>
+
+            <label>Question type
+              <select id="questionType">
+                <option value="mcq">MCQ</option>
+                <option value="programming">Programming</option>
+              </select>
+            </label>
+
+            <label class="wide">Question
+              <textarea id="questionText" required rows="2"></textarea>
+            </label>
+
+            <div id="mcqFields" class="wide">
+
+              <div class="form-grid">
+
+                <label>Option A
+                  <input id="optA">
+                </label>
+
+                <label>Option B
+                  <input id="optB">
+                </label>
+
+                <label>Option C
+                  <input id="optC">
+                </label>
+
+                <label>Option D
+                  <input id="optD">
+                </label>
+
+                <label>Correct option
+                  <select id="correct">
+                    <option value="A">A</option>
+                    <option value="B">B</option>
+                    <option value="C">C</option>
+                    <option value="D">D</option>
+                  </select>
+                </label>
+
+              </div>
+            </div>
+
+            <label>Marks
+              <input id="questionMarks" type="number" value="1" min="1">
+            </label>
+
+            <button class="primary">Add question</button>
+
+          </form>
+        </div>
+
+        <div class="panel">
+
+          <div class="panel-head">
+            <h3>Available examinations</h3>
+          </div>
+
+          <div id="examList" class="cards-grid"></div>
+
+        </div>
+
+        <div class="panel hidden" id="takeExamPanel">
+
+          <div class="panel-head">
+
+            <div>
+              <p class="eyebrow">EXAM IN PROGRESS</p>
+              <h3 id="takeExamTitle">Examination</h3>
+            </div>
+
+            <span class="timer" id="examTimer"></span>
+
+          </div>
+
+          <div id="examQuestion"></div>
+
+          <button id="nextQuestion" class="primary">
+            Next question
+          </button>
+
+          <button id="submitExam" class="primary hidden">
+            Submit test
+          </button>
+
+        </div>
+
+      </section>
+
+      <footer>
+        © CODE-X • Student Development & Learning Community
+      </footer>
+
+    </main>
+
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+</body>
+
+</html>

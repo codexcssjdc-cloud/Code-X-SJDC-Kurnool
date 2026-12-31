@@ -1,0 +1,11 @@
+CODE-X QUICK SETUP
+1. Create Supabase project.
+2. Run supabase/schema.sql in SQL Editor.
+3. Put Supabase URL + anon key in public/config.js.
+4. Run locally: cd public && python -m http.server 5500
+5. Create first account, then promote its profiles.role to admin in Supabase Table Editor.
+6. Add batch, add student record using same email as student's login.
+7. Deploy public/ to Netlify (publish directory: public).
+8. Configure Supabase Auth Site URL and Redirect URLs to your Netlify URL.
+9. For email: verify a sender domain with Resend, set Supabase secrets, deploy send-certificate Edge Function.
+10. Never expose Supabase service_role or Resend API key in browser code.
