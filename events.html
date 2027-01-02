@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>CODE-X SJDC Kurnool</title>
+    <link rel="icon" href="./Codex Logo.png">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="public-pages.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="config.js"></script>
+    <script defer src="public-content.js"></script>
+</head>
+
+<body>
+    <header class="public-nav"><a class="public-brand" href="index.html"><img src="Codex Logo.png"
+                alt="CODE-X"><span><b>CODE-X</b><small>SJDC Kurnool</small></span></a>
+        <button class="public-menu-toggle" type="button" aria-label="Open menu" aria-expanded="false">☰</button><nav><a href="index.html">Home</a><a href="events.html">Events</a><a href="gallery.html">Gallery</a></nav><a
+            class="public-login" href="index.html?login=1">Login →</a>
+    </header>
+    <main class="content-page">
+        <p class="public-eyebrow">CODE-X • SJDC KURNOOL</p>
+        <h1 data-page-title>Events</h1>
+        <p class="section-intro" data-page-intro>Discover CODE-X workshops, competitions, peer-learning sessions and
+            club activities.</p>
+        <section class="events-section">
+            <div class="events-section-heading">
+                <h2>Upcoming Events</h2>
+                <p>Events coming soon at CODE-X.</p>
+            </div>
+            <div id="upcomingEventsGrid" class="content-grid">
+                <p>Loading upcoming events…</p>
+            </div>
+        </section>
+        <section class="events-section">
+            <div class="events-section-heading">
+                <h2>Completed Events</h2>
+                <p>Highlights and memories from our past activities.</p>
+            </div>
+            <div id="completedEventsGrid" class="content-grid">
+                <p>Loading completed events…</p>
+            </div>
+        </section>
+    </main>
+    <footer class="public-footer"><span>© CODE-X • SJDC Kurnool</span><a href="index.html">Home</a></footer>
+</body>
+
+</html>

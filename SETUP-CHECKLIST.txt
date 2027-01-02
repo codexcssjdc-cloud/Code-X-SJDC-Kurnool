@@ -1,0 +1,26 @@
+CODE-X QUICK SETUP — CURRENT PROJECT LAYOUT
+
+1. Create or open your Supabase project.
+2. In Supabase SQL Editor, run these files in this order:
+   a. supabase/schema.sql
+   b. supabase/website-content.sql
+   c. supabase/exam-password-migration.sql
+   d. supabase/complete-feature-migration.sql
+3. Open config.js and confirm SUPABASE_URL and SUPABASE_ANON_KEY contain your project's public URL and publishable/anon key.
+   Never place a service_role or secret key in config.js.
+4. Run this project from the extracted project root (the folder containing index.html):
+   python -m http.server 5500
+5. Open http://localhost:5500/index.html.
+6. Register the first account, then set profiles.role = 'admin' for that account in Supabase Table Editor.
+7. Create batches and student records. Use the same email address that the student will use to register.
+8. To make a Trainer or Staff account, update its profiles.role to 'trainer' or 'staff' as Admin.
+9. Set Supabase Authentication Site URL and Redirect URLs to the deployed website URL before production use.
+10. Deploy the project root as the static site publish directory. Do not use a 'public' subfolder; this ZIP has index.html at its root.
+
+DATABASE FEATURES
+- schema.sql: profiles, batches, students, attendance, exams, questions, submissions and certificates.
+- website-content.sql: public events/gallery tables and codex-website storage bucket.
+- exam-password-migration.sql: secure exam password RPC functions.
+- complete-feature-migration.sql: manual marks, assignments, assignment submissions, learning resources, storage policies, staff permissions and event PDF columns.
+
+If the project already has data, take a database backup before applying migrations. Run migrations in the listed order. Confirm the first Admin account exists before testing Admin-only actions.
